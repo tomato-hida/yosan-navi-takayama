@@ -2,7 +2,7 @@
 ふだんは site/ari（事業シートの文章を載せた版）だけを書き出す（tools/site_settei.json）。
 公開の書き出し：site_settei.json の「公開」が「はい」のときか、--koukai を付けたときは、site/ari ではなく site/koukai に出す。noindex と「試作」を外し、正しい住所と sitemap.xml を付ける。
 --nashi を付けると、市の文章を入れない版を site/nashi に書き出す（ふだんは使わない。照らしの道具は見ない）。はじめに文章を外したデータを作り、ページはそのデータだけから作る。"""
-import csv, hashlib, json, os, re, shutil, sys, unicodedata
+import csv, hashlib, html, json, os, re, shutil, sys, unicodedata
 from collections import Counter, defaultdict
 from itertools import combinations
 from pathlib import Path
@@ -272,6 +272,14 @@ def machi(o, W, man, SAKI, GK):
     if nai: print('額が0円か書かれていない事業で、「そのほか」の一覧に入れられないもの', nai)
     return {'建物': TA, 'ない': [[NO[x['款']], man(x['額（千円）']), yomu(x['額（千円）']), next(n for n, k in KU.items() if k['名前'] == x['款'])] for x in sorted(o['絵にない款'], key=lambda x: -x['額（千円）'])]}
 
+def ogp51(top, ko, L, na, nashi):
+    """リンクを貼ったときの箱。公開の形の全部のページの head に、説明と絵の行を足す。題は title、住所は canonical をそのまま使う。na：事業のページ → 事業の名前。nashi：お金の通り道の図が無い（額の欄が空か、0円の）事業のページ"""
+    kihon = f'高山市の{WA}の予算を、1万円の町の絵からたどれるサイトです。個人が作った非公式のものです。'; ME = '<link rel="icon" href="data:,">\n'
+    for x in L:
+        s = (top / x).read_text(encoding='utf-8'); [t] = re.findall('<title>(.+?)</title>', s); [u] = re.findall('<link rel="canonical" href="(.+?)">', s); assert s.count(ME) == 1, x
+        d = html.escape(f'{na[x]}（{WA} 高山市）' + ('。市の事業シートに書かれている、事業の目的や内容を見られます。' if x in nashi else 'の予算。どこから来たお金で、何に使うかを、市の事業シートと予算書から見られます。') if x in na else kihon); t = html.escape(html.unescape(t))
+        T = [('name="description"', d), ('property="og:type"', 'website'), ('property="og:site_name"', '予算ナビ＠高山市'), ('property="og:locale"', 'ja_JP'), ('property="og:title"', t), ('property="og:description"', d), ('property="og:url"', u), ('property="og:image"', ko + 'ogp.png'), ('property="og:image:width"', '1200'), ('property="og:image:height"', '630'), ('property="og:image:alt"', '町の絵。雪の山のふもとに、市役所や学校などの建物と、硬貨の山がならぶ。字は「予算ナビ＠高山市」「高山市の予算を、1万円の町の絵からたどる」「個人が作った非公式のサイトです」。'), ('name="twitter:card"', 'summary_large_image')]
+        (top / x).write_text(s.replace(ME, ME + ''.join(f'<meta {k} content="{v}">\n' for k, v in T)), encoding='utf-8')
 def kakidasu(ari, ko=''):
     """ko：公開の書き出しのときの住所（/ で終わる）。ふだんは空"""
     W = yomikomi()
@@ -393,8 +401,9 @@ def kakidasu(ari, ko=''):
         (top / 'ai.html').write_text(env.get_template('ai.html').render(R=f'{ko}{NEN}/', MT='moto/', AIU=ko + 'ai.html', MICHI='ai.html', NAKAMI=ai40.html(t40, SS['お問い合わせ'] and str(m40.toi47(ai40.TOIN)), SS['ソースコード'] and str(m40.gh49(ai40.SRCN)))), encoding='utf-8')
     (top / 'index.html').write_text(env.get_template('iriguchi.html').render(saishin=saishin, NANI40=ai40.NANI(d40), KOU40=''.join(ai40.KOUSHIKI)), encoding='utf-8')
     if ko:
-        SONO = sorted((Path(__file__).parent / 'sonomama').iterdir()); [shutil.copyfile(f, top / f.name) for f in SONO]  # 直下にそのまま置くもの（Google の確認のファイル）。公開の形のときだけ。ページに数えない
+        SONO = sorted((Path(__file__).parent / 'sonomama').iterdir()); [shutil.copyfile(f, top / f.name) for f in SONO]  # 直下にそのまま置くもの（Google の確認のファイルと、リンクを貼ったときの絵）。公開の形のときだけ。ページに数えない
         L_ = sorted(f.relative_to(top).as_posix() for f in top.rglob('*.html') if f not in [top / x.name for x in SONO]); (top / 'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + ''.join(f"<url><loc>{ko}{'' if x == 'index.html' else x}</loc></url>\n" for x in L_) + '</urlset>\n', encoding='utf-8', newline='\n')
+        ogp51(top, ko, L_, {b[5]: b[3] for b in BA.values()}, {f"{NEN}/{d}/{p['id']}.html" for d, X in (('jigyou', W['P']), ('tokubetsu', T23['事業']), ('kigyou', K24['事業'])) for p in X if not p['図']})
     print(top.name, NEN, 'ページ', n, '＋入口1')
 if __name__ == '__main__':
     SS = json.load(open(Path(__file__).parent / 'site_settei.json', encoding='utf-8')); assert SS['公開'] in ('はい', 'いいえ') and re.fullmatch(r'https://\S+/', SS['住所']) and all(re.fullmatch(r'(https://\S+)?', SS[x]) for x in ('お問い合わせ', 'ソースコード')); KO = SS['住所'] if '--koukai' in sys.argv or SS['公開'] == 'はい' else ''
