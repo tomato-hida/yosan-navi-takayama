@@ -2,5 +2,6 @@
  "公開": "はい",
  "住所": "https://tomato-hida.github.io/yosan-navi-takayama/",
  "お問い合わせ": "https://docs.google.com/forms/d/e/1FAIpQLSdvSNYJOoOjN9Foii-kVbao8jtbPhud2IxwcU7HiydCmO8_lw/viewform",
- "説明": "20_site.py が読む設定。「お問い合わせ」は、フォームの住所。空なら、リンクを出さない。「住所」は、サイトを置く所。canonical、sitemap.xml、llms.txt のリンクに使う。"
+ "ソースコード": "https://github.com/tomato-hida/yosan-navi-takayama",
+ "説明": "20_site.py が読む設定。「お問い合わせ」は、フォームの住所。「ソースコード」は、このリポジトリの住所。どちらも、空なら、リンクを出さない。「住所」は、サイトを置く所。canonical、sitemap.xml、llms.txt のリンクに使う。"
 }

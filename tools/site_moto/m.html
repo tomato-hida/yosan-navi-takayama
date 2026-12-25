@@ -48,6 +48,7 @@
 <details class="moto"><summary>この説明の、もとの資料</summary>{% for t, L in [('説明', s['説明'] + s['足した1文']), ('だれのため', s['だれのため']), ('だれに払う', s['だれに払う']), ('市が減らせるか', s['市が減らせるか']['文'])] %}<h4>{{ t }}</h4>{% for b in L if b['根拠'] %}<p>{{ b['文'] }}</p>{{ konkyo(b['根拠']) }}{% endfor %}{% endfor %}<h4>何でまかなう</h4>{{ konkyo(s['何でまかなう']['根拠']) }}{% for b in s['何でまかなう']['法律']|default([]) %}<p>{{ b['文'] }}</p>{{ konkyo(b['根拠']) }}{% endfor %}</details>
 </div>{% endmacro %}
 {% macro toi47(ji) %}{# お問い合わせのフォームへのリンク。住所は site_settei.json の「お問い合わせ」。空なら、字だけ #}{% if TOI47 %}<a class="toi47" href="{{ TOI47 }}" rel="noopener noreferrer" target="_blank">{{ ji }}{{ soto() }}</a>{% else %}{{ ji }}{% endif %}{% endmacro %}
+{% macro gh49(ji) %}{# ソースコードのリポジトリへのリンク。住所は site_settei.json の「ソースコード」。空なら、何も出さない。形はお問い合わせのリンクと同じ #}{% if SRC49 %}<a class="toi47" href="{{ SRC49 }}" rel="noopener noreferrer" target="_blank">{{ ji }}{{ soto() }}</a>{% endif %}{% endmacro %}
 {% macro aichu() %}<p class="chu aichu">説明は、市の資料や国の法律をもとに AI が下書きし、機械と別の AI で確かめたものです。まちがいを見つけたら{{ toi47('教えてください') }}。</p>{% endmacro %}
 {% macro honto(v, s=True) %}{# 本当の額。1万円の額のすぐ下に、小さく置く #}<p class="honto{{ ' ookii' if s }}">本当の額は <span>{{ yomu(v) }}</span>{% if s %} <small class="sen10">{{ sen(v) }}</small>{% endif %}</p>{% endmacro %}
 {% macro maru(n) %}{% if n %}{{ '{:,}'.format(n) }}<small>円</small>{% else %}<span class="miman">1円未満</span>{% endif %}{% endmacro %}

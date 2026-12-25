@@ -6,6 +6,7 @@ from html import escape
 from markupsafe import Markup
 sen = lambda n: f'{n:,}千円'
 TOIN = '誤りの報告・お問い合わせ'  # フォームへのリンクの名前。住所は site_settei.json（空なら出さない）
+SRCN = 'ソースコード（GitHub）'  # リポジトリへのリンクの名前。住所は site_settei.json（空なら出さない）
 KOUSHIKI = ['高山市の公式のサイトではありません。', '個人が運営しています。政党が運営するものではありません。', '配分の良し悪しは、評価していません。']
 NANI = lambda d: f"予算ナビ＠高山市は、岐阜県高山市の{d['WA']}の当初予算を、市が公開している資料から取り出して、調べられるようにしたサイトです。"
 def tani(f, rows): return '円' if f == 'keiyaku' else '千円' if any(isinstance(v, int) and re.search('額|本年度|収入$|支出$', k) for r in rows for k, v in r.items()) else '額は無い'
@@ -13,7 +14,7 @@ def bun(d, A=''):
     L = lambda t, u: f'[{t}]({A}{u})'; N = d['NEN']; K = d['会計']; T = d['計']; S = d['数']; F = d['F']; o = []; p = lambda *x: o.extend(['', *x]); li = lambda *x: o.extend(['', *('- ' + y for y in x)]); h = lambda t: o.extend(['', '## ' + t])
     ka = {s: [k for k in K if k['財布'] == s] for s in ('特別会計', '企業会計')}; rei = lambda x: L(x, f'{N}/{x}'); mae = d['前の年度']
     o.append('# 予算ナビ＠高山市：AI で読む方へ'); p(NANI(d) + 'このページは、AI がこのサイトを読むときに、まちがえやすい所を先に書いたものです。')
-    h('このサイトについて'); li(*KOUSHIKI, '数字と字は、市の PDF から道具で取り出しました。原本は、高山市の公開資料です。', f"事業シートのある事業の、全部の一覧は、1つのファイルにあります：{L('jigyou-ichiran.md', 'jigyou-ichiran.md')}", f"同じ文の、人が読むページと、文字だけのファイル：{L('ai.html', 'ai.html')}、{L('llms.txt', 'llms.txt')}", *([f"まちがいの知らせ先：[{TOIN}]({d['お問い合わせ']})"] if d['お問い合わせ'] else []))
+    h('このサイトについて'); li(*KOUSHIKI, '数字と字は、市の PDF から道具で取り出しました。原本は、高山市の公開資料です。', f"事業シートのある事業の、全部の一覧は、1つのファイルにあります：{L('jigyou-ichiran.md', 'jigyou-ichiran.md')}", f"同じ文の、人が読むページと、文字だけのファイル：{L('ai.html', 'ai.html')}、{L('llms.txt', 'llms.txt')}", *([f"まちがいの知らせ先：[{TOIN}]({d['お問い合わせ']})"] if d['お問い合わせ'] else []), *([f"道具とデータの置き場所：[{SRCN}]({d['ソースコード']})"] if d['ソースコード'] else []))
     h('入っているもの')
     li(f"{d['WA']}の当初予算。年度が始まる前に決めた予算です。", f"一般会計（画面の名前は「市の財布」）：歳出の総額 {sen(T['一般会計'])}。事業シートは{S['jigyou']}事業。", f"特別会計（「保険などの別の財布」）：{len(ka['特別会計'])}つの会計と勘定の歳出の計 {sen(T['特別会計'])}。事業シートは{S['hoka']['特別会計']}枚。", f"企業会計（「水道と下水道の財布」）：{len(ka['企業会計'])}つの会計の支出の計 {sen(T['企業会計'])}。事業シートは{S['hoka']['企業会計']}枚。支出には、その年にお金が出ていかない減価償却費なども入っています。",
        f"{'と'.join(mae)}は、事業ごとの額だけです。一般会計の事業のページの「年度ごとの額」に、それぞれの年度の事業シートの市長査定額を並べています。特別会計と企業会計の事業の、前の年度の額は、{d['WA']}の事業シートに書かれている額です。ほかに、{d['WA']}の予算書に印刷された前の年度の額が、データの「前年度」の列にあります。", '議会で議決した大きな契約。額は、契約の全部の額です。その年度の予算の額ではありません。', '議会の質疑と議案は、みらい議会＠高山市へのリンクです。予算ナビと同じ人が作っているサイトで、市や市議会の公式のサイトではありません。')
@@ -59,8 +60,8 @@ def _naka(s):
         o += escape(s[i:m.start()]); i = m.end()
         o += f'<a href="{escape(m[2])}"' + (' rel="noopener noreferrer" target="_blank"' if m[2].startswith('https://www.city.takayama') else '') + f'>{escape(m[1])}</a>' if m[1] else f'<b>{escape(m[3])}</b>' if m[3] else f'<code>{escape(m[4])}</code>'
     return o + escape(s[i:])
-def html(t, toi=''):
-    """bun() の Markdown（見出し・段落・並び・表だけ）→ HTML。toi：お問い合わせのリンクの形（m.html の toi47。ほかのページと同じ）"""
+def html(t, toi='', src=''):
+    """bun() の Markdown（見出し・段落・並び・表だけ）→ HTML。toi・src：お問い合わせと、ソースコードのリンクの形（m.html の toi47・gh49。ほかのページと同じ）"""
     o = []
     for b in re.split(r'\n\n+', t.strip()):
         L = b.split('\n'); m = re.match(r'(#+) ', b)
@@ -69,5 +70,6 @@ def html(t, toi=''):
         elif b.startswith('| '): R = [[_naka(y) for y in x[2:-2].split(' | ')] for x in L if not x.startswith('|---')]; assert len({len(r) for r in R}) == 1, b[:200]; o.append('<div class="hyou"><table><thead><tr>' + ''.join(f'<th>{x}</th>' for x in R[0]) + '</tr></thead><tbody>' + '\n'.join('<tr>' + ''.join(f'<td>{x}</td>' for x in r) + '</tr>' for r in R[1:]) + '</tbody></table></div>')
         else: assert len(L) == 1, b; o.append(f'<p>{_naka(b)}</p>')
     s = '\n'.join(o)
-    if toi: s, n = re.subn(rf'<a [^>]*>{TOIN}</a>', lambda m: toi, s); assert n == 1, n
+    for na, a in ((TOIN, toi), (SRCN, src)):
+        if a: s, n = re.subn(rf'<a [^>]*>{na}</a>', lambda m: a, s); assert n == 1, (na, n)
     return Markup(s)

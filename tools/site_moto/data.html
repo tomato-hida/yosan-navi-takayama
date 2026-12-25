@@ -83,7 +83,8 @@
 <ul><li>道具：サイトを書き出すために、こちらで書いたコードは、MIT License です。</li>
 <li>こちらで書いた文：事業や町の絵の説明の文と、このサイトの中の、こちらで書いた文は、<a href="https://creativecommons.org/licenses/by/4.0/deed.ja" rel="noopener noreferrer" target="_blank">CC BY 4.0</a> です。使うときは、名前を「とまと（予算ナビ＠高山市）」と書いてください。</li>
 <li>市の数字と字：市の資料から取り出した数字と字は、高山市のものです。上の2つには入りません。</li></ul>
-<h2>この画面を作るのに使ったコード</h2>
+{% if SRC49 %}<p>道具とデータは、GitHub で公開しています。{{ x.gh49(SRCN49) }}</p>
+{% endif %}<h2>この画面を作るのに使ったコード</h2>
 <p>画面の形とコードの一部は、小諸市の『まるっと予算ナビ@小諸』（山田ゆうじさん作、MIT License）を元にしています。<a href="https://github.com/thunder-19900512/komoro-budget" rel="noopener noreferrer" target="_blank">元のコード</a>　<a href="../moto/THIRD_PARTY_LICENSES.txt">ライセンスの全文</a></p>
 <p class="chu">補正予算と予算要求の資料は、手元にありますが、この画面の額には使っていません。</p>
 {{ x.kotoba(['款・項・目', '節', '繰出金', '充当', '当初予算', '最終予算・決算']) }}

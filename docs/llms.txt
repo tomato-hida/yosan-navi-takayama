@@ -11,6 +11,7 @@
 - 事業シートのある事業の、全部の一覧は、1つのファイルにあります：[jigyou-ichiran.md](https://tomato-hida.github.io/yosan-navi-takayama/jigyou-ichiran.md)
 - 同じ文の、人が読むページと、文字だけのファイル：[ai.html](https://tomato-hida.github.io/yosan-navi-takayama/ai.html)、[llms.txt](https://tomato-hida.github.io/yosan-navi-takayama/llms.txt)
 - まちがいの知らせ先：[誤りの報告・お問い合わせ](https://docs.google.com/forms/d/e/1FAIpQLSdvSNYJOoOjN9Foii-kVbao8jtbPhud2IxwcU7HiydCmO8_lw/viewform)
+- 道具とデータの置き場所：[ソースコード（GitHub）](https://github.com/tomato-hida/yosan-navi-takayama)
 
 ## 入っているもの
 

@@ -290,7 +290,7 @@ def kakidasu(ari, ko=''):
     def hou_(o):  # 説明文1つ分の、使った法律の条（同じ条は1回）
         L = [o] if isinstance(o, dict) and o.get('資料') == '法令' else [y for v in (o.values() if isinstance(o, dict) else o if isinstance(o, list) else []) for y in hou_(v)]
         return list(dict.fromkeys((k['法令'], k['条'], k['url']) if isinstance(k, dict) else k for k in L))
-    env.globals.update(hou_=hou_); env.filters['oru'] = oru; env.filters['oru39'] = oru39; env.filters['oru40'] = oru40; env.globals.update(TOI47=SS['お問い合わせ'], TOIN47=ai40.TOIN, KO=ko, SHI='' if ko else '（試作）', SHI2='' if ko else '試作です。')
+    env.globals.update(hou_=hou_); env.filters['oru'] = oru; env.filters['oru39'] = oru39; env.filters['oru40'] = oru40; env.globals.update(TOI47=SS['お問い合わせ'], TOIN47=ai40.TOIN, SRC49=SS['ソースコード'], SRCN49=ai40.SRCN, KO=ko, SHI='' if ko else '（試作）', SHI2='' if ko else '試作です。')
     KEI, MADA = keiyaku(ari); KJ = defaultdict(list); env.globals.update(HR=json.loads((ROOT / 'data/hourei/hourei.json').read_text(encoding='utf-8')), EG='https://laws.e-gov.go.jp/', hi4=lambda d: '{}年{}月{}日'.format(*map(int, d.split('-'))))  # 法令と条例
     for k in KEI:
         for j in k['事業']:
@@ -387,14 +387,14 @@ def kakidasu(ari, ko=''):
     d40 = {'NEN': NEN, 'WA': WA, '前の年度': [y['年度'] for y in N21['年']] if N21 else [], '会計': HK, '計': {'一般会計': G1['total'], '特別会計': T23['財布の計'], '企業会計': K24['財布の計'], '事業シート': G1['SHEET'], '全部': T23['計'], '二重': T23['二重']}, 'F': F, '事業': list(BA.values()),
            '数': {'jigyou': len(W['P']), 'hoka': {'特別会計': len(T23['事業']), '企業会計': len(K24['事業'])}, '説明文': len(SE), 'ページ': {d.name: len(list(d.glob('*.html'))) for d in out.iterdir() if d.is_dir()}},
            '例': {'jigyou': f"jigyou/{dai(W['P'])['id']}.html", 'tokubetsu': f"tokubetsu/{dai(T23['事業'])['id']}.html", 'kigyou': f"kigyou/{dai(K24['事業'])['id']}.html", 'kan': f"kan/{g1['k'][0]}.html", 'kou': f"kou/{'-'.join(g1['k'][:2])}.html", 'moku': f"moku/{g1['slug']}.html", 'kaikei': f"kaikei/{T23['会計'][0]['slug']}.html", 'zaigen': f"zaigen/{max(W['I'], key=lambda m: m['本年度'] or 0)['slug']}.html", 'keiyaku': f"keiyaku/{KEI[0]['id']}.html"},
-           'お問い合わせ': SS['お問い合わせ'], '資料': [(f'高山市「{WA}予算編成過程の公開」のページ（事業シートと、予算の資料）', ST['原本のページ']['BASE']), *((f"{f_(x)['リンクの字']}", f_(x)['URL']) for x in ('予算書', '財源充当表', '予算資料')), *((T['原本'][0], T['原本'][1]) for T in (T23, K24))]}
+           'お問い合わせ': SS['お問い合わせ'], 'ソースコード': SS['ソースコード'], '資料': [(f'高山市「{WA}予算編成過程の公開」のページ（事業シートと、予算の資料）', ST['原本のページ']['BASE']), *((f"{f_(x)['リンクの字']}", f_(x)['URL']) for x in ('予算書', '財源充当表', '予算資料')), *((T['原本'][0], T['原本'][1]) for T in (T23, K24))]}
     if ari:
-        t40 = ai40.bun(d40, ko); (top / 'llms.txt').write_text(t40, encoding='utf-8', newline='\n'); (top / 'jigyou-ichiran.md').write_text(ai40.ichiran(d40, ko), encoding='utf-8', newline='\n')
-        (top / 'ai.html').write_text(env.get_template('ai.html').render(R=f'{ko}{NEN}/', MT='moto/', AIU=ko + 'ai.html', MICHI='ai.html', NAKAMI=ai40.html(t40, SS['お問い合わせ'] and str(env.get_template('m.html').make_module(dict(env.globals)).toi47(ai40.TOIN)))), encoding='utf-8')
+        t40 = ai40.bun(d40, ko); m40 = env.get_template('m.html').make_module(dict(env.globals)); (top / 'llms.txt').write_text(t40, encoding='utf-8', newline='\n'); (top / 'jigyou-ichiran.md').write_text(ai40.ichiran(d40, ko), encoding='utf-8', newline='\n')
+        (top / 'ai.html').write_text(env.get_template('ai.html').render(R=f'{ko}{NEN}/', MT='moto/', AIU=ko + 'ai.html', MICHI='ai.html', NAKAMI=ai40.html(t40, SS['お問い合わせ'] and str(m40.toi47(ai40.TOIN)), SS['ソースコード'] and str(m40.gh49(ai40.SRCN)))), encoding='utf-8')
     (top / 'index.html').write_text(env.get_template('iriguchi.html').render(saishin=saishin, NANI40=ai40.NANI(d40), KOU40=''.join(ai40.KOUSHIKI)), encoding='utf-8')
     if ko:
         L_ = sorted(f.relative_to(top).as_posix() for f in top.rglob('*.html')); (top / 'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + ''.join(f"<url><loc>{ko}{'' if x == 'index.html' else x}</loc></url>\n" for x in L_) + '</urlset>\n', encoding='utf-8', newline='\n')
     print(top.name, NEN, 'ページ', n, '＋入口1')
 if __name__ == '__main__':
-    SS = json.load(open(Path(__file__).parent / 'site_settei.json', encoding='utf-8')); assert SS['公開'] in ('はい', 'いいえ') and re.fullmatch(r'https://\S+/', SS['住所']) and re.fullmatch(r'(https://\S+)?', SS['お問い合わせ']); KO = SS['住所'] if '--koukai' in sys.argv or SS['公開'] == 'はい' else ''
+    SS = json.load(open(Path(__file__).parent / 'site_settei.json', encoding='utf-8')); assert SS['公開'] in ('はい', 'いいえ') and re.fullmatch(r'https://\S+/', SS['住所']) and all(re.fullmatch(r'(https://\S+)?', SS[x]) for x in ('お問い合わせ', 'ソースコード')); KO = SS['住所'] if '--koukai' in sys.argv or SS['公開'] == 'はい' else ''
     kakidasu(False) if '--nashi' in sys.argv else kakidasu(True, KO)
