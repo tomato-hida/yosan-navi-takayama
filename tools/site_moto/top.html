@@ -1,0 +1,100 @@
+{# 次のものを元にした所があります： https://github.com/thunder-19900512/komoro-budget （コミット 39dbe4f の index.html）
+
+MIT License
+
+Copyright (c) 2026 Yuji Yamada
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE. #}
+{% extends 'base.html' %}{% import 'm.html' as x with context %}
+{% block title %}くわしく調べる{% endblock %}
+{% macro gyou(L, href=true) %}{# [場所, 名前, 額, 色の番号] #}{% set mx = L|map(attribute=2)|max if L else 1 %}<ul class="gyou">{% for u, n, v, c in L %}<li><span class="n">{% if c is not none %}<i class="iro s{{ c }}"></i>{% endif %}{% if u %}<a href="{{ u }}">{{ n }}</a>{% else %}{{ n }}{% endif %}</span><span class="a">{{ yomu(v) }}</span><span class="b"><i class="{{ 's%d' % c if c is not none else '' }}" style="width:{{ '%.2f'|format(v / mx * 100 if mx else 0) }}%"></i></span></li>{% endfor %}</ul>{% endmacro %}
+{% macro mae(g) %}<p>前年度は {{ yomu(g['前年度']) }}、比較は {{ oku(g['比較'], True) }}（{{ wari(g['比較'], g['前年度']) }}）。</p>{% endmacro %}
+{% macro shurui(g) %}{% set r = [] %}{% for v in g['種'] %}{% if v %}{% set _ = r.append([None, SHU[loop.index0], v, loop.index0]) %}{% endif %}{% endfor %}{{ gyou(r) }}{% endmacro %}
+{% macro jigyou(L) %}{% set r = [] %}{% for p in L %}{% set _ = r.append(['jigyou/' ~ p.id ~ '.html', p['名前'], p.d or 0, None]) %}{% endfor %}{{ gyou(r) }}<p class="chu">事業シートの額です。職員人件費は入っていません。</p>{% endmacro %}
+{% macro zu(z, cls) %}<svg class="zu {{ cls }}" viewBox="0 0 {{ z.haba }} {{ z.takasa }}" role="group" aria-label="収入から、お金の種類、使い道への流れの図">
+<g>{% for l in z.P %}<path class="obi s{{ l['種'] }}" data-a="{{ l['元'] }}" data-b="{{ l['先'] }}" d="{{ l.d }}" data-na="{{ na[l['元']] }} → {{ na[l['先']] }}" data-gaku="{{ yomu(l['額']) }}"/>{% endfor %}</g>
+{% for n in z.N %}<a class="shikaku" href="#u-{{ n.id }}" data-id="{{ n.id }}" aria-label="{{ n['名前'] }} {{ oku(n['額']) }}" aria-describedby="d-{{ n.id }}"><rect class="ate" x="{{ '%.1f'|format(2 if n['列'] == 0 else n.x - 4) }}" y="{{ '%.1f'|format(n['中心'] - n['高'] / 2) }}" width="{{ '%.1f'|format([n.x + z.node + 2, 100, z.haba - n.x + 2][n['列']]) }}" height="{{ '%.1f'|format(n['高']) }}"/><rect class="hako{% if n['列'] == 1 %} s{{ n['順'] }}{% endif %}" x="{{ '%.1f'|format(n.x) }}" y="{{ '%.1f'|format(n.y) }}" width="{{ z.node }}" height="{{ '%.1f'|format(n.h) }}"/><text font-size="{{ z.ji }}" text-anchor="{{ 'end' if n['列'] == 0 else 'start' }}">{% for t in n['行'] %}<tspan x="{{ '%.1f'|format(n['字x']) }}" y="{{ '%.1f'|format(n['字y'][loop.index0]) }}">{{ t }}</tspan>{% endfor %}<tspan class="gaku"{% if n['一行'] %} dx="5"{% else %} x="{{ '%.1f'|format(n['字x']) }}" y="{{ '%.1f'|format(n['字y'][-1]) }}"{% endif %}>{{ oku(n['額']) }}</tspan></text></a>
+{% endfor %}</svg>{% endmacro %}
+{% block main %}
+{% set sa = W.KS|sum(attribute='比較') %}{% set ip = NG['中'][0]['本年度'] %}{% set shi = W.KI[0] %}
+<h1 class="chiisai">くわしく調べる</h1>
+{{ x.ede('') }}
+<p class="hitokoto" id="hitokoto">{{ WA }}の高山市の一般会計の当初予算は{{ oku(total) }}。前年度の当初予算は {{ oku(total7) }}、比較は {{ oku(sa) }}です。</p>
+<div class="fuda" id="fuda">
+<div><p>一般会計の当初予算</p><p class="dai1">{{ oku(total) }}</p><p class="chu">比較 {{ oku(sa) }}<br>{{ sen(total) }}</p></div>
+<div><p>うち一般財源（使い道が決まっていないお金）</p><p class="dai1">{{ oku(ip) }}</p><p class="chu">予算全体の {{ wari(ip, total) }}<br>{{ sen(ip) }}</p></div>
+<div><p>市税</p><p class="dai1">{{ oku(shi['本年度']) }}</p><p class="chu">収入全体の {{ wari(shi['本年度'], total) }}<br>{{ sen(shi['本年度']) }}</p></div>
+</div>
+<p class="chu"><a href="chigai.html">前年度との違いを全部見る</a></p>
+<section id="man"><h2>607億円を1万円とすると</h2>
+<p>一般会計{{ oku(total) }}を1万円とすると、何に何円使うかの表です。予算書の額で、職員の給料なども入っています。</p>
+{% set r = W.KS|sort(attribute='本年度', reverse=true) %}{% set mx = r[0]['本年度'] %}<ul class="man">{% for k in r %}<li><span class="n"><a href="kan/{{ k['番号'] }}.html">{{ k['名前'] }}</a></span><span class="a"><b>{{ '{:,}'.format(man1(k['本年度'])) }}</b>円</span><span class="b"><i style="width:{{ '%.2f'|format(k['本年度'] / mx * 100) }}%"></i></span><span class="t">{{ x.setsumei('使い道', k['名前']) }}{% if k['番号'] == KANKOU['款番号'] %}<span class="uchi1">うち観光費 <b>{{ man1(KANKOU['本年度']) }}</b>円</span>{% endif %}</span></li>{% endfor %}</ul>
+{% set go = r|map(attribute='本年度')|map('man1f')|sum %}<p class="chu">{% if go == 10000 %}全部足すと、ちょうど1万円です。{% else %}1円より下をまるめたので、全部足すと{{ '{:,}'.format(go) }}円になります。{% endif %}「観光費」は、商工費の中の1つの項です。観光施設の会計へ渡すお金は、別の項なので入っていません。</p>
+<p><a class="ire" href="nani.html">やさしい説明の一覧</a>　<a class="ire2" href="iryou.html">医療のお金は、どこに入っているか</a></p></section>
+<h2 id="nagare">入るお金と、使うお金の流れ</h2>
+<p>左が収入、真ん中がお金の種類、右が使い道（款）です。<span class="pc">四角にカーソルを乗せると説明が、押すと内訳が出ます。</span><span class="sp">四角を押すと、説明と内訳が出ます。</span></p>
+<div class="nagare">
+<div class="e">{{ zu(NG['広'], 'hiroi') }}{{ zu(NG['狭'], 'semai') }}
+<ul class="hanrei">{% for n in NG['中'] %}<li><i class="iro s{{ loop.index0 }}"></i>{{ n['名前'] }}{{ ['（使い道が決まっていないお金）', '（使い道を決めて、国や県が出すお金）', '（市が借りるお金）', '（使用料、基金からの繰入金など）'][loop.index0] }}</li>{% endfor %}</ul>
+<p class="chu">収入からお金の種類への流れは、市の財源充当表の額です。推計は使っていません。</p></div>
+<div class="uchis" id="uchis" aria-live="polite">
+<section class="uchi" id="u-zenbu"><h3>金額の大きい事業</h3><p class="chu">図の四角を押すと、ここに内訳が出ます。</p>{{ jigyou(DAI[:10]) }}</section>
+{% for g in NG['右'] %}<section class="uchi" id="u-{{ g.id }}"><p class="modoru"><a href="#nagare" class="zenbu">全部を見る</a></p><p class="chu">使い道（款）</p><h3>{{ g['名前'] }}</h3><p class="ookii2">{{ yen(g['本年度']) }}</p><div class="setsu" id="d-{{ g.id }}">{{ x.setsumei('使い道', g['名前']) }}</div>{{ mae(g) }}
+{% if g['款']|length == 1 %}{% set k = g['款'][0] %}<p><a class="ire" href="kan/{{ k['番号'] }}.html">{{ k['名前'] }}のページへ</a></p>
+<h4>中の項</h4>{% set r = [] %}{% for h in k['項'].values() %}{% if h['本年度'] %}{% set _ = r.append(['kou/' ~ h.slug ~ '.html', h['名前'], h['本年度'], None]) %}{% endif %}{% endfor %}{{ gyou(r|sort(attribute=2, reverse=true)) }}
+{% else %}<h4>まとめた款</h4>{% set r = [] %}{% for k in g['款'] %}{% set _ = r.append(['kan/' ~ k['番号'] ~ '.html', k['名前'], k['本年度'], None]) %}{% endfor %}{{ gyou(r|sort(attribute=2, reverse=true)) }}{% endif %}
+<h4>どんなお金を使うか</h4>{{ shurui(g) }}
+{% set L = [] %}{% for p in DAI %}{% if p['目']['款']['名前'] in g['款']|map(attribute='名前')|list and L|length < 5 and p.d %}{% set _ = L.append(p) %}{% endif %}{% endfor %}{% if L %}<h4>金額の大きい事業</h4>{{ jigyou(L) }}{% endif %}</section>
+{% endfor %}
+{% for g in NG['左'] %}<section class="uchi" id="u-{{ g.id }}"><p class="modoru"><a href="#nagare" class="zenbu">全部を見る</a></p><p class="chu">収入</p><h3>{{ g['名前'] }}</h3><p class="ookii2">{{ yen(g['本年度']) }}</p><div class="setsu" id="d-{{ g.id }}">{{ x.setsumei('収入', g['名前']) }}</div>{{ mae(g) }}
+{% if g['款']|length > 1 %}<h4>足したもの</h4>{% set r = [] %}{% for k in g['款'] %}{% set _ = r.append(['zaigen/index.html#k' ~ k['番号'], k['名前'], k['本年度'], None]) %}{% endfor %}{{ gyou(r|sort(attribute=2, reverse=true)) }}
+{% else %}{% set k = g['款'][0] %}<p><a class="ire" href="zaigen/index.html#k{{ k['番号'] }}">{{ k['名前'] }}の全部を、財源のページで見る</a></p><h4>中の収入（大きい順に8つまで）</h4>{% set r = [] %}{% for h in k['項'].values() %}{% for m in h['目'] %}{% if m['本年度'] %}{% set _ = r.append(['zaigen/' ~ m.slug ~ '.html', h['名前'] ~ '　' ~ m['名前'] if h['名前'] != m['名前'] and k['名前'] == '市税' else m['名前'], m['本年度'], None]) %}{% endif %}{% endfor %}{% endfor %}{{ gyou((r|sort(attribute=2, reverse=true))[:8]) }}{% endif %}
+<h4>どの種類のお金になるか</h4>{{ shurui(g) }}</section>
+{% endfor %}
+{% for n in NG['中'] %}{% set i = loop.index0 %}<section class="uchi" id="u-{{ n.id }}"><p class="modoru"><a href="#nagare" class="zenbu">全部を見る</a></p><p class="chu">お金の種類</p><h3>{{ n['名前'] }}</h3><p class="ookii2">{{ yen(n['本年度']) }}</p><div class="setsu" id="d-{{ n.id }}">{{ x.setsumei('お金の種類', n['名前']) }}</div><p>予算全体の {{ wari(n['本年度'], total) }}。</p>
+<h4>どこから入るか</h4>{% set r = [] %}{% for g in NG['左'] %}{% if g['種'][i] %}{% set _ = r.append(['#u-' ~ g.id, g['名前'], g['種'][i], i]) %}{% endif %}{% endfor %}{{ gyou(r|sort(attribute=2, reverse=true)) }}
+<h4>何に使うか</h4>{% set r = [] %}{% for g in NG['右'] %}{% if g['種'][i] %}{% set _ = r.append(['#u-' ~ g.id, g['名前'], g['種'][i], i]) %}{% endif %}{% endfor %}{{ gyou(r|sort(attribute=2, reverse=true)) }}</section>
+{% endfor %}
+</div></div>
+<details id="zuhyou"><summary>図と同じ数字を、表で見る（全部の款）</summary>
+{% for t, ks, id, u, kd in [('何に使うか（歳出の款）', W.KS, 'hyou-shutsu', 'kan/%s.html', '使い道'), ('何でまかなうか（歳入の款）', W.KI, 'hyou-nyuu', 'zaigen/index.html#k%s', '収入')] %}
+<h3>{{ t }}</h3><div class="hyou"><table class="su" id="{{ id }}"><thead><tr><th>款</th><th>本年度</th><th class="setsuran">説明</th><th>全体に対する割合</th><th>前年度との比較</th>{% for s in SHU %}<th>{{ s }}</th>{% endfor %}</tr></thead><tbody>
+{% for k in ks %}<tr><td><a href="{{ u % k['番号'] }}">{{ k['名前'] }}</a></td><td>{{ yen(k['本年度']) }}</td><td class="setsuran">{{ x.setsumei(kd, k['名前']) }}</td><td>{{ wari(k['本年度'], total) }}</td><td>{{ yen(k['比較'], True) }}</td>{% for v in k['種の欄'] %}<td>{{ yen(v) }}</td>{% endfor %}</tr>
+{% endfor %}</tbody><tfoot><tr><th>計</th><td>{{ yen(total) }}</td><td></td><td></td><td>{{ yen(sa, True) }}</td>{% for n in NG['中'] %}<td>{{ yen(n['本年度']) }}</td>{% endfor %}</tr></tfoot></table></div>
+{% endfor %}
+<h3>お金の種類</h3><div class="hyou"><table id="hyou-shurui"><thead><tr><th>種類</th><th>本年度</th><th class="setsuran">説明</th></tr></thead><tbody>{% for n in NG['中'] %}<tr><td>{{ n['名前'] }}</td><td>{{ yen(n['本年度']) }}</td><td class="setsuran">{{ x.setsumei('お金の種類', n['名前']) }}</td></tr>{% endfor %}</tbody></table></div>
+<p class="chu">図では、額の小さい款をまとめています。この表では、まとめていません。予算書の額で、職員の給料なども入っています。お金の種類の「－」は、もとの資料（予算書の総括の表）の欄が空のものか、その欄が無いものです。</p></details>
+<section id="ookina"><h2>大きな契約</h2>
+<p>議会の議決が要る大きな契約のうち、額の大きい3件です。令和5年5月からの分と、ごみ処理施設（令和4年12月）の中で比べています。</p>
+<ol class="kei3">{% for k in KEI[:3] %}<li><a href="keiyaku/{{ k.id }}.html">{{ k['契約の名前'] }}</a><br><span class="kgaku">{% if k['変更の額'] %}はじめ {{ yomu_en(k['はじめの額']) }} → いま <b>{{ yomu_en(k['いまの額']) }}</b>{% else %}<b>{{ yomu_en(k['いまの額']) }}</b>{% endif %}</span></li>{% endfor %}</ol>
+<p><a class="ire" href="keiyaku.html">大きな契約を全部見る</a></p></section>
+<section id="gikai"><h2>議会で何が問われたか</h2>
+<p>{{ WA }}の一般会計の予算の議案（{{ GI['議案番号'] }}）は、{{ GI['委員会'] }}で審査されました。委員長が、款などで{{ GI['区切り']|length }}つに区切り、順に質疑が行われました。{{ hi(GI['議決の日']) }}の本会議の結果は「{{ GI['結果'] }}」です。</p>
+<div class="hyou"><table class="su" id="hyou-gikai"><thead><tr><th>区切り（委員長の言葉のまま）</th><th>審査の日</th><th>問いの数</th></tr></thead><tbody>
+{% for g in GI['区切り'] %}<tr><td><a href="{{ g['url'] }}">{{ g['名前'] }}{{ x.soto() }}</a></td><td>{{ hi(g['審査の日']) }}</td><td>{{ g['問い'] }}問</td></tr>
+{% endfor %}</tbody><tfoot><tr><th>計</th><td></td><td>{{ GI['問いの計'] }}問</td></tr></tfoot></table></div>
+<p class="chu">押すと、みらい議会＠高山市（予算ナビと同じ人が作っている、公式でないサイト）の、その区切りの質疑へ移ります。</p>
+<p><a class="ire2" href="{{ GI['url'] }}">議案のページを見る（みらい議会＠高山市へ）{{ x.soto() }}</a></p></section>
+<h2>自分で調べる</h2>
+<form class="saga" action="kensaku.html" method="get"><label for="q">事業をことばでさがす</label><div><input id="q" name="q" type="search"><button>さがす</button></div></form>
+<ul class="iriguchi"><li><a class="ire" href="erabu.html">選んで足す</a><span>気になる事業を自分で選んで、合計や、全体との割合を見る</span></li>
+<li><a class="ire2" href="bunya/index.html">市の計画の分野から見る</a><span>高山市が総合計画で付けた分野ごとに、事業を見る</span></li>
+<li><a class="ire2" href="zaigen/index.html">財源から見る</a><span>収入ごとに、どこに充てられているかを見る</span></li></ul>
+{{ x.kotoba(['款・項・目', '当初予算', '一般財源', '特定財源', '地方債', '充当', '予算書', '事業シート']) }}
+{% endblock %}

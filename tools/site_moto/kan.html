@@ -1,0 +1,22 @@
+{% extends 'base.html' %}{% import 'm.html' as x with context %}
+{% block title %}{{ k['名前'] }}{% endblock %}
+{% block main %}
+{% set mc = KAN_E[k['名前']] %}{% set S = [['machi', '町', '../index.html']] %}{% if mc['番地'] %}{% set _ = S.append([mc['絵'], mc['名前'], '../index.html#' ~ mc['番地']]) %}{% endif %}{% set _ = S.append([mc['絵'], k['名前'], None]) %}{{ x.michi2(S) }}
+{% set r = [] %}{% for h in k['項'].values() %}{% if h['本年度'] %}{% set _ = r.append(['../kou/' ~ h.slug ~ '.html', h['名前'], h['本年度']]) %}{% endif %}{% endfor %}
+{{ x.atama10(mc['絵'], k['名前'], '款' ~ k['番号'], k['本年度'], r|sort(attribute=2, reverse=true), '項', GK[k['名前']]) }}
+<p class="michi"><a href="../index.html">町の絵</a> ＞ {{ k['名前'] }}</p>
+<p>前年度は {{ yen(k['前年度']) }}、比較は {{ yen(k['比較'], True) }}。歳出の総額に対する割合は {{ wari(k['本年度'], total) }}。</p>
+<div class="setsu">{{ x.setsumei('使い道', k['名前']) }}</div>
+<details class="tatami" id="suuji"><summary>くわしい数字（財源、項と目の表）</summary>
+<h2>財源の内訳</h2>
+{% set r = [] %}{% for z in Z %}{% if k[z] is not none %}{% set _ = r.append([None, z, k[z]]) %}{% endif %}{% endfor %}
+{{ x.bou(r, k['本年度'], k['名前'] ~ 'の額', '財源') }}
+<h2>項と目</h2>
+<p>額は予算書のもので、職員の給料なども入っています。項や目の名前を押すと、事業が見られます。</p>
+<div class="hyou"><table class="su" id="koumoku"><thead><tr><th>項・目</th><th>本年度</th><th>前年度</th><th>比較</th>{% for z in Z %}<th>{{ z }}</th>{% endfor %}</tr></thead><tbody>
+{% for h in k['項'].values() %}<tr class="kou"><th><a href="../kou/{{ h.slug }}.html">{% if h['番号'] %}{{ h['番号'] }} {% endif %}{{ h['名前'] }}</a></th>{% for c in ['本年度', '前年度'] %}<td>{{ yen(h[c]) }}</td>{% endfor %}<td>{{ yen(h['比較'], True) }}</td>{% for z in Z %}<td>{{ yen(h[z]) }}</td>{% endfor %}</tr>
+{% for m in h['目'] %}<tr class="moku"><th><a href="../moku/{{ m.slug }}.html">{% if m['目']['番号'] %}{{ m['目']['番号'] }} {% endif %}{{ m['名前'] }}</a></th>{% for c in ['本年度', '前年度'] %}<td>{{ yen(m[c]) }}</td>{% endfor %}<td>{{ yen(m['比較'], True) }}</td>{% for z in Z %}<td>{{ yen(m[z]) }}</td>{% endfor %}</tr>
+{% endfor %}{% endfor %}</tbody></table></div>
+<p class="chu">項の行は、中の目を足した額です。「－」は、予算書の欄が空のものです。</p></details>
+{{ x.kotoba(['款・項・目', '特定財源', '一般財源', '国庫支出金・県支出金', '地方債', 'その他（財源）', '繰出金']) }}
+{% endblock %}

@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="canonical" href="https://tomato-hida.github.io/yosan-navi-takayama/r8/erabu.html">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="data:,">
+<title>選んで足す｜予算ナビ＠高山市</title>
+<link rel="stylesheet" href="../moto/iro.css">
+<link rel="stylesheet" href="../moto/style.css">
+<link rel="stylesheet" href="../moto/ai15.css">
+<script>document.documentElement.className='js'</script>
+</head>
+<body class="ob41">
+<header><p class="na"><b>予算ナビ＠高山市</b><span>高山市の公式のサイトではありません。個人が作っています。</span></p>
+<p class="mado"><a class="bk" href="index.html">← 町へ戻る</a></p></header>
+<main>
+<h1>選んで足す</h1>
+<p class="erisetsu">ことばでさがして、足したい事業の「含める」を押してください。選んだものの合計が出ます。</p>
+<form class="saga erisetsu" method="get"><label for="q">ことば（空白で区切ると、全部入っているものを出します）</label><div><input id="q" name="q" type="search" placeholder="例：道の駅、除雪、給食"><button>さがす</button></div></form>
+<div class="tasu" id="tasu">
+<section id="eranda"><h2 class="erisetsu" tabindex="-1">選んだもの</h2>
+<div id="erabu"><p>この画面の計算には、ブラウザのスクリプトを使います。スクリプトを使わないときは、<a href="data.html">事業ごとの額のCSV</a>から足せます。</p></div>
+<div id="ai17" hidden><details class="ai15"><summary>この組み合わせを、自分の AI に聞く</summary><div class="ai-naka">
+<fieldset class="ai-js"><legend>質問を選ぶ</legend><label><input type="radio" name="ai-q" value="0" autocomplete="off" checked><span>この組み合わせのお金を、やさしく説明してください。</span></label><label><input type="radio" name="ai-q" value="1" autocomplete="off"><span>この中で、額の大きいものは何ですか。数字を使って整理してください。</span></label><label><input type="radio" name="ai-q" value="2" autocomplete="off"><span>この組み合わせの大きさは、どう見えますか。多いか少ないかを考えるには、何と比べればよいですか。足りない資料は何ですか。</span></label><label><input type="radio" name="ai-q" value="3" autocomplete="off"><span>自分で質問を書く</span></label></fieldset>
+<p class="ai-js"><button type="button" class="ai-utsusu">この質問と資料をコピーする</button></p><p class="ai-kekka" role="status"></p>
+<details class="ai-bun"><summary>コピーする文を見る</summary><p class="chu">ボタンでコピーできないときは、下の文を全部選んで、コピーしてください。</p><textarea readonly rows="16" aria-label="コピーする文" autocomplete="off" spellcheck="false">
+</textarea></details>
+<p class="chu ai-chu">予算ナビは AI を動かしていません。答えるのは、貼った先の AI です。AI はまちがうことがあります。もとの資料で確かめてください。</p></div></details></div></section>
+<section id="sagashita" hidden><h2 tabindex="-1" id="nanken"></h2><p class="chu erisetsu"><b>含める</b>：自分がその分野だと思う事業　<b>関連として含める</b>：一部だけ関わる、または迷う事業</p><div id="fudas"></div></section>
+</div>
+<p class="yomi17" id="yomi" role="status"></p>
+<div id="tatamu">
+<details id="hyou17" hidden><summary>選んだ事業の表（全体との割合、前の年度の額、財源の内訳）</summary><div></div></details>
+<details open><summary>款ごとの事業の計と比べる</summary>
+<p>どれも事業シートの額です。選んだ事業も、もとの款の計の中に入っています。</p>
+<div id="kanbetsu"><ul class="bou"><li><a href="kan/1.html">議会費</a><span class="v"><span class="yen"><b>3,720万円</b> <small>37,200千円</small></span> <span class="w">0.1%</span></span><span class="b"><i style="width:0.31%"></i></span></li><li><a href="kan/2.html">総務費</a><span class="v"><span class="yen"><b>87億7,755万円</b> <small>8,777,546千円</small></span> <span class="w">18.8%</span></span><span class="b"><i style="width:73.52%"></i></span></li><li><a href="kan/3.html">民生費</a><span class="v"><span class="yen"><b>119億3,874万円</b> <small>11,938,738千円</small></span> <span class="w">25.6%</span></span><span class="b"><i style="width:100.00%"></i></span></li><li><a href="kan/4.html">衛生費</a><span class="v"><span class="yen"><b>37億2,073万円</b> <small>3,720,726千円</small></span> <span class="w">8.0%</span></span><span class="b"><i style="width:31.17%"></i></span></li><li><a href="kan/5.html">農林水産業費</a><span class="v"><span class="yen"><b>16億2,767万円</b> <small>1,627,665千円</small></span> <span class="w">3.5%</span></span><span class="b"><i style="width:13.63%"></i></span></li><li><a href="kan/6.html">商工費</a><span class="v"><span class="yen"><b>30億54万円</b> <small>3,000,543千円</small></span> <span class="w">6.4%</span></span><span class="b"><i style="width:25.13%"></i></span></li><li><a href="kan/7.html">土木費</a><span class="v"><span class="yen"><b>82億5,214万円</b> <small>8,252,143千円</small></span> <span class="w">17.7%</span></span><span class="b"><i style="width:69.12%"></i></span></li><li><a href="kan/8.html">消防費</a><span class="v"><span class="yen"><b>6億9,616万円</b> <small>696,157千円</small></span> <span class="w">1.5%</span></span><span class="b"><i style="width:5.83%"></i></span></li><li><a href="kan/9.html">教育費</a><span class="v"><span class="yen"><b>58億7,574万円</b> <small>5,875,741千円</small></span> <span class="w">12.6%</span></span><span class="b"><i style="width:49.22%"></i></span></li><li><a href="kan/10.html">災害復旧費</a><span class="v"><span class="yen"><b>1億6,500万円</b> <small>165,000千円</small></span> <span class="w">0.4%</span></span><span class="b"><i style="width:1.38%"></i></span></li><li><a href="kan/11.html">公債費</a><span class="v"><span class="yen"><b>25億430万円</b> <small>2,504,297千円</small></span> <span class="w">5.4%</span></span><span class="b"><i style="width:20.98%"></i></span></li></ul>
+<p class="chu">％は、306事業の計（R8 市長査定額） 46,595,756千円に対する割合です。棒の長さは、いちばん大きい款を基準にしています。</p>
+</div>
+<p class="chu">事業シートの額なので、職員人件費は入っていません。予算書の額（町の絵の建物や、款のページの額）とは違います。</p>
+</details>
+<details open><summary>事業シートの無いお金も選ぶ</summary>
+<section class="nashi"><h3>事業シートの無いお金</h3><p>予算書の額です。選ぶと、事業の合計とは別の行に出ます。</p><div class="hyou"><table class="su nashi"><thead><tr><th>目</th><th>R8 予算書の額</th><th>前年度</th><th>選んで足す</th></tr></thead><tbody>
+<tr><td><a href="moku/3-6-1.html">国民健康保険事業繰出金</a> <small>民生費　ほかの会計へ渡すお金</small></td><td><span class="yen"><b>6億7,168万円</b> <small>671,675千円</small></span></td><td><span class="yen"><b>6億8,252万円</b> <small>682,524千円</small></span></td><td><span class="sel" data-id="m3-6-1"><button type="button" data-k="h">含める</button><button type="button" data-k="k">関連として含める</button></span></td></tr>
+<tr><td><a href="moku/3-6-2.html">介護保険事業繰出金</a> <small>民生費　ほかの会計へ渡すお金</small></td><td><span class="yen"><b>14億8,464万円</b> <small>1,484,643千円</small></span></td><td><span class="yen"><b>14億5,876万円</b> <small>1,458,764千円</small></span></td><td><span class="sel" data-id="m3-6-2"><button type="button" data-k="h">含める</button><button type="button" data-k="k">関連として含める</button></span></td></tr>
+<tr><td><a href="moku/3-6-3.html">後期高齢者医療事業繰出金</a> <small>民生費　ほかの会計へ渡すお金</small></td><td><span class="yen"><b>4億7,012万円</b> <small>470,115千円</small></span></td><td><span class="yen"><b>4億2,851万円</b> <small>428,510千円</small></span></td><td><span class="sel" data-id="m3-6-3"><button type="button" data-k="h">含める</button><button type="button" data-k="k">関連として含める</button></span></td></tr>
+<tr><td><a href="moku/4-3-1.html">上水道費</a> <small>衛生費　ほかの会計へ渡すお金</small></td><td><span class="yen"><b>1億1,950万円</b> <small>119,500千円</small></span></td><td><span class="yen"><b>1億7,913万円</b> <small>179,130千円</small></span></td><td><span class="sel" data-id="m4-3-1"><button type="button" data-k="h">含める</button><button type="button" data-k="k">関連として含める</button></span></td></tr>
+<tr><td><a href="moku/4-4-1.html">国民健康保険事業繰出金</a> <small>衛生費　ほかの会計へ渡すお金</small></td><td><span class="yen"><b>2億8,393万円</b> <small>283,931千円</small></span></td><td><span class="yen"><b>3億2,963万円</b> <small>329,631千円</small></span></td><td><span class="sel" data-id="m4-4-1"><button type="button" data-k="h">含める</button><button type="button" data-k="k">関連として含める</button></span></td></tr>
+<tr><td><a href="moku/5-5-1.html">下水道費</a> <small>農林水産業費　ほかの会計へ渡すお金</small></td><td><span class="yen"><b>4億5,301万円</b> <small>453,013千円</small></span></td><td><span class="yen"><b>4億4,232万円</b> <small>442,322千円</small></span></td><td><span class="sel" data-id="m5-5-1"><button type="button" data-k="h">含める</button><button type="button" data-k="k">関連として含める</button></span></td></tr>
+<tr><td><a href="moku/5-6-1.html">地方卸売市場事業繰出金</a> <small>農林水産業費　ほかの会計へ渡すお金</small></td><td><span class="yen"><b>2,008万円</b> <small>20,075千円</small></span></td><td><span class="yen"><b>2億7,789万円</b> <small>277,890千円</small></span></td><td><span class="sel" data-id="m5-6-1"><button type="button" data-k="h">含める</button><button type="button" data-k="k">関連として含める</button></span></td></tr>
+<tr><td><a href="moku/6-3-1.html">観光施設事業繰出金</a> <small>商工費　ほかの会計へ渡すお金</small></td><td><span class="yen"><b>8,590万円</b> <small>85,898千円</small></span></td><td><span class="yen"><b>9,860万円</b> <small>98,598千円</small></span></td><td><span class="sel" data-id="m6-3-1"><button type="button" data-k="h">含める</button><button type="button" data-k="k">関連として含める</button></span></td></tr>
+<tr><td><a href="moku/7-6-1.html">下水道費</a> <small>土木費　ほかの会計へ渡すお金</small></td><td><span class="yen"><b>11億1,711万円</b> <small>1,117,108千円</small></span></td><td><span class="yen"><b>11億9,850万円</b> <small>1,198,499千円</small></span></td><td><span class="sel" data-id="m7-6-1"><button type="button" data-k="h">含める</button><button type="button" data-k="k">関連として含める</button></span></td></tr>
+<tr><td><a href="moku/12-1-1.html">予備費</a> <small>予備費</small></td><td><span class="yen"><b>2億円</b> <small>200,000千円</small></span></td><td><span class="yen"><b>2億円</b> <small>200,000千円</small></span></td><td><span class="sel" data-id="m12-1-1"><button type="button" data-k="h">含める</button><button type="button" data-k="k">関連として含める</button></span></td></tr>
+</tbody></table></div></section>
+</details>
+<details class="kotoba"><summary>このページのことばの説明</summary><dl><dt>事業シート</dt><dd>市が予算を作る途中で、事業ごとに1枚ずつ作って公開している紙です。別の財布には、1枚に2つ以上の事業が入っているものもあります。</dd><dt>市長査定額</dt><dd>市長が、要求の中身を調べたあとの額です。</dd><dt>款・項・目</dt><dd>予算書で、お金の使いみちを分けた区分です。款を項に、項を目に分けています。</dd><dt>国庫支出金・県支出金</dt><dd>決まった使いみちのために、国や県から市へ出されるお金です。事業シートでは「国費」「県費」と書かれています。</dd><dt>その他（財源）</dt><dd>国・県・地方債のほかの特定財源で、使用料、基金からの繰入金などです。</dd><dt>一般財源</dt><dd>市税や地方交付税など、使いみちが決められていない収入です。</dd><dt>繰出金</dt><dd>ほかの会計へ渡すお金です。一般会計から国民健康保険などの会計へ渡すものや、介護保険の会計から一般会計へ渡すものがあります。</dd></dl></details>
+
+</div><script>document.querySelectorAll('#tatamu>details').forEach(function(d){d.open=false})</script>
+<button type="button" id="mini" hidden></button>
+</main>
+<footer><p>令和8年度・一般会計の当初予算です。決算ではありません。原本は高山市の公開資料です。この画面は、配分の良し悪しを判定しません。</p>
+<nav class="mikata" aria-labelledby="mikata"><h2 id="mikata">ほかの見方</h2><a href="kuwashiku.html">くわしく調べる</a><a href="nani.html">やさしい説明の一覧</a><a href="kensaku.html">事業をさがす</a><a href="keiyaku.html">大きな契約</a><a href="bunya/index.html">市の計画の分野から見る</a><a href="zaigen/index.html">財源から見る</a><a href="erabu.html">選んで足す<span id="kazu"></span></a><a href="data.html">このデータについて</a><a href="../ai.html">AI で読む方へ</a><a class="toi47" href="https://docs.google.com/forms/d/e/1FAIpQLSdvSNYJOoOjN9Foii-kVbao8jtbPhud2IxwcU7HiydCmO8_lw/viewform" rel="noopener noreferrer" target="_blank">誤りの報告・お問い合わせ&#8288;<svg class="soto" viewBox="0 0 12 12" aria-hidden="true"><path d="M4 1.5h6.5V8M10.2 1.8 2 10" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></a></nav></footer>
+<div class="nami" aria-hidden="true"></div>
+<nav class="modo41" id="modo41" aria-label="戻る"><a class="hi41" hidden>← 戻る</a><a class="mi41" href="index.html">町の絵</a></nav>
+<script src="../moto/modoru41.js"></script>
+<script src="moto/data.js"></script><script src="../moto/ai15.js"></script>
+<script src="../moto/app.js"></script>
+</body>
+</html>

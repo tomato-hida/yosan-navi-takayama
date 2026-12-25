@@ -1,0 +1,27 @@
+{% extends 'base.html' %}{% import 'm.html' as x with context %}
+{% set kou = '' if m['項']['名前'] == m['名前'] else m['項']['名前'] ~ '・' %}{% set e = DOE.get(m.slug, {}).get('名前') %}{% set dai = kou ~ m['名前'] ~ ('（' ~ e ~ '）' if e and e != m['名前'] else '') %}{# 項の名前・目の名前（絵の名前）。同じ名前はくり返さない #}
+{% block title %}{{ dai }}（財源）{% endblock %}
+{% block main %}
+<p class="michi"><a href="../index.html">町の絵</a> ＞ <a href="index.html#k{{ m.k[0] }}">財源から見る：{{ m['款']['名前'] }}</a> ＞ {{ dai }}</p>
+<h1>{{ dai }}</h1>
+<p class="ban">歳入 {{ m['番号の字'] }}</p>
+<p class="ookii"><strong>{{ yen(m['本年度']) }}</strong> <span>（本年度の収入の予算）</span></p>
+<p>前年度は {{ yen(m['前年度']) }}、比較は {{ yen(m['比較'], True) }}。{{ x.genpon(YS, m.p[0], '予算書') }}</p>
+{% set de = DOE[m.slug] %}
+<div class="setsu"><p class="chu">この収入が入っている款「{{ m['款']['名前'] }}」の説明</p>{{ x.setsumei('収入', m['款']['名前']) }}</div>
+{% if m.k[0] == '1' %}<div class="setsu" id="zeibun"><p class="chu">「{{ de['名前'] }}」の説明</p><p class="nbun">{{ x.bunra(de['文']) }}</p><p class="nbun"><b>だれが払う</b>：{{ de['だれが払う']['文'] }}</p>
+<details class="moto"><summary>この説明の、もとの資料</summary>{{ x.konkyo(de['文'][0]['根拠']) }}<h4>だれが払う</h4>{{ x.konkyo(de['だれが払う']['根拠']) }}</details>{{ x.aichu() }}</div>{% endif %}
+<h2>どこに充てられているか</h2>
+{% if m['充当'] %}<p>充当額は、事業費の一部です。目の額と足さないでください。{{ x.genpon(JT, m['充当'][0].p, '財源充当表') }}</p>
+<div class="hyou"><table class="su" id="juutou"><thead><tr><th>充て先の目</th><th>充当表の説明</th><th>充当額</th><th>目の全体の額</th></tr></thead><tbody>
+{% for e in m['充当'] %}<tr><td><a href="../moku/{{ e['目'].slug }}.html">{{ e['目']['名前'] }}</a> <small>{{ e['目']['款']['名前'] }}</small></td><td>{{ e['説明'] }}</td><td>{{ yen(e['額']) }}</td><td>{{ yen(e['目']['本年度']) }}</td></tr>
+{% endfor %}</tbody><tfoot><tr><th colspan="2">充当額の計</th><td>{{ yen(sumj(m['充当'])) }}</td><td></td></tr></tfoot></table></div>
+{% else %}<p>財源充当表に、この収入の行はありません。</p>{% endif %}
+{% if m.slug == ST['宿泊税の目'] %}<h2>市の宿泊税の表（事業ごと）</h2>
+<p>市が別に公開している「宿泊税の充当先」の表です。上の表は目ごと、この表は事業ごとで、計は同じ額です。{{ x.genpon(SK, 1, '宿泊税の充当先') }}</p>
+<div class="hyou"><table class="su" id="shukuhaku"><thead><tr><th>区分</th><th>事業名</th>{% if ari %}<th>事業概要</th>{% endif %}<th>充当額</th><th>担当課</th></tr></thead><tbody>
+{% for s in W.SY %}<tr><td>{{ s['区分'] }}</td><td>{% if s['事業'] %}<a href="../jigyou/{{ s['事業'].id }}.html">{{ s['名前'] }}</a>{% else %}{{ s['名前'] }}{% endif %}</td>{% if ari %}<td>{{ s['概要'] }}</td>{% endif %}<td>{{ yen(s['額']) }}</td><td>{{ s['課'] }}</td></tr>
+{% endfor %}</tbody><tfoot><tr><th colspan="{{ 3 if ari else 2 }}">計</th><td>{{ yen(sumj(W.SY)) }}</td><td></td></tr></tfoot></table></div>
+<p class="chu">事業名が事業シートと同じものは、押すと事業のページが開きます。</p>{% endif %}
+{{ x.kotoba(['充当', '款・項・目', '一般財源', '特定財源', '基金繰入金']) }}
+{% endblock %}

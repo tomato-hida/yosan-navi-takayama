@@ -1,0 +1,42 @@
+{# 次のものを元にした所があります： https://github.com/thunder-19900512/komoro-budget （コミット 39dbe4f の index.html）
+
+MIT License
+
+Copyright (c) 2026 Yuji Yamada
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE. #}
+{% extends 'base.html' %}{% import 'm.html' as x with context %}
+{% block title %}前年度との違い{% endblock %}
+{% macro narabi(L, id, fukai) %}{% set mx = L|map(attribute='s')|max %}<ul class="chigai"{% if id %} id="{{ id }}"{% endif %}>{% for e in L %}<li><span class="n"><a href="{{ e.u }}">{{ e.n }}</a></span><span class="v">{{ yen(e.v, True) }}</span><span class="jiku"><i class="{{ 'hidari' if e.v < 0 else 'migi' }}" style="width:{{ '%.2f'|format(e.s / mx * 50 if mx else 0) }}%"></i></span><span class="chu">{{ yomu(e.m) if e.m is not none else '－' }} → {{ yomu(e.h) if e.h is not none else '－' }}</span>
+{% if e.k %}<details><summary>{{ e.n }}の中の{{ fukai[0] }}</summary>{{ narabi(e.k, None, fukai[1:]) }}</details>{% endif %}</li>
+{% endfor %}</ul>{% endmacro %}
+{% macro tsukuru(o, u, n, m, k) %}{% set v = m['比較'] or 0 %}{% set _ = o.append({'u': u, 'n': n, 'v': v, 's': abs(v), 'm': m['前年度'], 'h': m['本年度'], 'k': k}) %}{% endmacro %}
+{% block main %}
+<h1>前年度との違い</h1>
+<p>{{ WA }}と、その前の年度の、当初予算どうしの比べです。差の大きい順に並べています。わけは書いていません。</p>
+<p class="chu">棒は、真ん中から右が増えた額、左が減った額です。棒の長さは、それぞれの並びの中で、いちばん大きい増減を基準にしています。</p>
+<h2>何に使うか（歳出の款）</h2>
+<p>款の増減は予算書の額です。</p>
+{% set S = [] %}{% for k in W.KS %}{% set A = [] %}{% for h in k['項'].values() %}{% set B = [] %}{% for m in h['目'] %}{% set _ = tsukuru(B, 'moku/' ~ m.slug ~ '.html', m['名前'], m, None) %}{% endfor %}{% set _ = tsukuru(A, 'kou/' ~ h.slug ~ '.html', h['名前'], h, B|sort(attribute='s', reverse=true)) %}{% endfor %}{% set _ = tsukuru(S, 'kan/' ~ k['番号'] ~ '.html', k['名前'], k, A|sort(attribute='s', reverse=true)) %}{% endfor %}
+{{ narabi(S|sort(attribute='s', reverse=true), 'c-shutsu', ['項', '目']) }}
+<h2>何でまかなうか（歳入の款）</h2>
+{% set S = [] %}{% for k in W.KI %}{% set A = [] %}{% for h in k['項'].values() %}{% for m in h['目'] %}{% set _ = tsukuru(A, 'zaigen/' ~ m.slug ~ '.html', m['名前'], m, None) %}{% endfor %}{% endfor %}{% set _ = tsukuru(S, 'zaigen/index.html#k' ~ k['番号'], k['名前'], k, A|sort(attribute='s', reverse=true)) %}{% endfor %}
+{{ narabi(S|sort(attribute='s', reverse=true), 'c-nyuu', ['目']) }}
+{{ x.kotoba(['款・項・目', '当初予算', '予算書']) }}
+{% endblock %}

@@ -1,0 +1,39 @@
+{% extends 'base.html' %}{% import 'm.html' as x with context %}
+{% block title %}{{ m['名前'] }}{% endblock %}
+{% block main %}
+{% if z %}{{ x.zue(z) }}
+{{ x.ai15(AI.okane(z, [m], m), false) }}{% if m.slug in T23['渡す目'] %}{{ x.wataru23([T23['渡す目'][m.slug]]) }}{% endif %}{% else %}{% set mc = KAN_E[m['款']['名前']] %}{% set S = [['machi', '町', '../index.html']] %}{% if mc['番地'] %}{% set _ = S.append([mc['絵'], mc['名前'], '../index.html#' ~ mc['番地']]) %}{% endif %}{% set _ = S.extend([[mc['絵'], m['款']['名前'], '../kan/' ~ m.k[0] ~ '.html'], ['kanban', m['項']['名前'], '../kou/' ~ m.k[0] ~ '-' ~ m.k[1] ~ '.html'], [mc['絵'], m['名前'], None]]) %}{{ x.michi2(S) }}
+{{ x.atama10(mc['絵'], m['名前'], m['番号の字'], m['本年度'], [], '') }}{% if m.slug in K24['目だけ'] %}{{ x.wataru23([K24['目だけ'][m.slug]]) }}{% endif %}{% endif %}
+<p class="michi">予算書の分け方：<a href="../index.html">町の絵</a> ＞ <a href="../kan/{{ m.k[0] }}.html">{{ m['款']['名前'] }}</a> ＞ <a href="../kou/{{ m.k[0] }}-{{ m.k[1] }}.html">{{ m['項']['名前'] }}</a> ＞ {{ m['名前'] }}</p>
+{% if z %}<p class="ban">{{ m['番号の字'] }}</p>
+{% endif %}<p>前年度は {{ yen(m['前年度']) }}、比較は {{ yen(m['比較'], True) }}。{{ x.genpon(YS, m.p[0], '予算書') }}</p>
+{% if m['注'] %}<p class="oshirase">{{ m['注'] }}</p>{% endif %}
+{% if z %}<details class="tatami" id="yomu" open><summary>説明を読む</summary><p class="nbun">{{ z['文'] }}</p><p><b>だれに払う</b>：{{ z['だれ'][0] }}</p></details>
+<details class="tatami" id="suuji"><summary>くわしい数字</summary>{{ x.zuhyou(z) }}{% endif %}
+<h2>財源の内訳</h2>
+{% if m['本年度'] %}
+{% set r = [] %}{% for z in Z %}{% if m[z] %}{% set _ = r.append([None, z, m[z]]) %}{% endif %}{% endfor %}
+{{ x.bou(r, m['本年度'], 'この目の額', '財源') }}{% else %}<p>本年度の額は 0 です。</p>{% endif %}
+<h2>充てた財源の一覧</h2>
+{% if m['充当'] %}<p>財源充当表に書かれているものです。充当額は、この目の額の一部です。{{ x.genpon(JT, m['充当'][0].p, '財源充当表') }}</p>
+<div class="hyou"><table class="su" id="juutou"><thead><tr><th>歳入の款</th><th>名前（押すと、ほかの充て先）</th><th>充当額</th></tr></thead><tbody>
+{% for e in m['充当'] %}<tr><td>{{ e['歳入']['款']['名前'] }}</td><td><a href="../zaigen/{{ e['歳入'].slug }}.html">{{ e['説明'] }}</a></td><td>{{ yen(e['額']) }}</td></tr>
+{% endfor %}</tbody><tfoot><tr><th colspan="2">計</th><td>{{ yen(sumj(m['充当'])) }}</td></tr></tfoot></table></div>
+{% else %}<p>財源充当表に、この目の行はありません。</p>{% endif %}
+<h2>この目の事業</h2>
+{% if m['事業'] %}<p>事業シートの額です。予算書の額とは、数え方が違います。</p>
+<div class="hyou t43"><table class="su" id="jigyou"><thead><tr><th>事業</th><th>{{ D8 }}</th><th>{{ C7 }}</th></tr></thead><tbody>
+{% for p in m['事業'] %}<tr><td><a href="../jigyou/{{ p.id }}.html">{{ p['名前'] }}</a> <small>{{ p.id }}</small></td><td>{{ yen(p.d) }}</td><td>{{ yen(p.c) }}</td></tr>
+{% endfor %}</tbody><tfoot><tr><th>計（{{ m['事業']|length }}事業）</th><td>{{ yen(m['事業の計']) }}</td><td>{{ yen(m['事業の前年度計']) }}</td></tr></tfoot></table></div>
+{% else %}<p>この目の事業シートはありません。</p>{% endif %}
+{% if m.sid %}{{ x.nashi([m]) }}{% endif %}
+<h2>事業シートに載っていない分</h2>
+<p id="nai">{{ yen(m['載っていない分']) }}</p>
+<p>目の額 {{ sen(m['本年度']) }} − 事業シートの計 {{ sen(m['事業の計']) }} です。{% if m['事業'] %}事業シートの額は職員人件費を除いたものです。{% endif %}</p>
+{% if m['節'] %}<h3>予算書の節の額（目の全体）</h3>
+<p>下の表は、この目の全体を種類で分けた額です。「載っていない分」だけの内訳ではありません。</p>
+<div class="hyou"><table class="su" id="setsu"><thead><tr><th>節</th><th>本年度</th>{% if ari %}<th>予算書の「説明」（額は千円）</th>{% endif %}</tr></thead><tbody>{% for s in m['節'] %}<tr><td>{{ s['番号'] }} {{ s['名前'] }}</td><td>{{ yen(s['額']) }}</td>{% if ari %}<td class="setsumei">{% if s['説明'] %}{% set q %}{% for e in s['説明'] %}<li>{{ e['字'] or '' }}{% if e['額'] is not none or e['右'] %}　<span class="m">{{ '{:,}'.format(e['額']) if e['額'] is not none else e['右'] }}</span>{% endif %}</li>{% endfor %}{% endset %}{% if s['説明']|length > 3 %}<details><summary>{{ s['説明']|length }}行</summary><ul>{{ q }}</ul></details>{% else %}<ul>{{ q }}</ul>{% endif %}{% endif %}</td>{% endif %}</tr>
+{% endfor %}</tbody></table></div>{% else %}<p>予算書に、節の額はありません。</p>{% endif %}
+{% if z %}</details>{% endif %}
+{{ x.kotoba(['款・項・目', '節', '充当', '一般財源', '特定財源', '事業シート', '市長査定額', '繰出金']) }}
+{% endblock %}

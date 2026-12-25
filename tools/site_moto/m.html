@@ -1,0 +1,88 @@
+{% macro kotoba(ws) %}
+{% set J = {
+'款・項・目': '予算書で、お金の使いみちを分けた区分です。款を項に、項を目に分けています。',
+'節': '目の額を、報酬・委託料・工事請負費などの種類で分けた区分です。',
+'当初予算': '年度が始まる前に決める、はじめの予算です。',
+'一般財源': '市税や地方交付税など、使いみちが決められていない収入です。',
+'特定財源': '国や県の支出金、地方債など、使いみちが決められている収入です。',
+'国庫支出金・県支出金': '決まった使いみちのために、国や県から市へ出されるお金です。事業シートでは「国費」「県費」と書かれています。',
+'地方債': '市が、年度をこえて返す約束で借りるお金です。',
+'その他（財源）': '国・県・地方債のほかの特定財源で、使用料、基金からの繰入金などです。',
+'充当': 'ある収入を、ある使いみちに充てることです。',
+'繰出金': 'ほかの会計へ渡すお金です。一般会計から国民健康保険などの会計へ渡すものや、介護保険の会計から一般会計へ渡すものがあります。',
+'基金繰入金': '市が積み立てているお金（基金）から、その年度の予算へ移すお金です。',
+'要求額': '担当課が、必要な額として出した額です。',
+'財務部査定額': '財務部が、要求の中身を調べたあとの額です。',
+'市長査定額': '市長が、要求の中身を調べたあとの額です。',
+'最終予算・決算': '最終予算は年度の途中の補正を入れた予算、決算は実際に使った額です。',
+'事業シート': '市が予算を作る途中で、事業ごとに1枚ずつ作って公開している紙です。別の財布には、1枚に2つ以上の事業が入っているものもあります。',
+'予算書': '市が議会に出す、予算の額を書いた書類です。'} %}
+<details class="kotoba"><summary>このページのことばの説明</summary><dl>{% for w in ws %}<dt>{{ w }}</dt><dd>{{ J[w] }}</dd>{% endfor %}</dl></details>
+{% endmacro %}
+{% macro sel(id) %}<span class="sel" data-id="{{ id }}"><button type="button" data-k="h">含める</button><button type="button" data-k="k">関連として含める</button></span>{% endmacro %}
+{% macro setsu() %}<p class="chu erisetsu"><b>含める</b>：自分がその分野だと思う事業　<b>関連として含める</b>：一部だけ関わる、または迷う事業</p>{% endmacro %}
+{% macro bou(rows, all, what, kijun) %}
+{% set mx = rows|map(attribute=2)|max %}
+<ul class="bou">{% for href, nm, v in rows %}<li>{% if href %}<a href="{{ href }}">{{ nm }}</a>{% else %}<span>{{ nm }}</span>{% endif %}<span class="v">{{ yen(v) }} <span class="w">{{ wari(v, all) }}</span></span><span class="b"><i style="width:{{ '%.2f'|format(v / mx * 100) }}%"></i></span></li>{% endfor %}</ul>
+<p class="chu">％は、{{ what }}に対する割合です。棒の長さは、いちばん大きい{{ kijun }}を基準にしています。</p>
+{% endmacro %}
+{% macro nashi(L, u='../', erabu=false) %}{# erabu：「選んで足す」のページだけ、ボタンの列が付く #}
+{% if L %}<section class="nashi"><h3>事業シートの無いお金</h3><p>予算書の額です。{% if erabu %}選ぶと、事業の合計とは別の行に出ます。{% endif %}</p><div class="hyou{% if not erabu %} t43{% endif %}"><table class="su nashi"><thead><tr><th>目</th><th>{{ Y0 }} 予算書の額</th><th>前年度</th>{% if erabu %}<th>選んで足す</th>{% endif %}</tr></thead><tbody>
+{% for m in L %}<tr><td><a href="{{ u }}moku/{{ m.slug }}.html">{{ m['名前'] }}</a> <small>{{ m['款']['名前'] }}{% if m['渡す'] %}　ほかの会計へ渡すお金{% endif %}</small></td><td>{{ yen(m['本年度']) }}</td><td>{{ yen(m['前年度']) }}</td>{% if erabu %}<td>{{ sel(m.sid) }}</td>{% endif %}</tr>
+{% endfor %}</tbody></table></div></section>{% endif %}
+{% endmacro %}
+{% macro genpon(url, p, t) %}<a class="gen" href="{{ url }}#page={{ p }}" rel="noopener noreferrer" target="_blank">{{ t }}（{{ p }}ページ）</a>{% endmacro %}
+{% macro setsumei(kind, na) %}{% for h, t in setsu_(kind, na) %}<p class="setsubun">{% if h %}<b>{{ h }}</b>：{% endif %}{{ t }}</p>{% endfor %}{% endmacro %}
+{% macro kaisha(L) %}<ul class="kaisha">{% for c in L %}<li>{{ c['役割'] }}　{{ c['名前'] }} <span class="kumi">{{ c['組'] }}</span></li>{% endfor %}</ul>{% endmacro %}
+{% macro kumibun() %}<p class="chu kumibun">市内に事業所がある会社は、本店が市外でも、高山市に法人市民税を納めます。会社ごとの納税額は公開されていないので、税がいくら入ったかは分かりません。</p>{% endmacro %}
+{% macro toi(h) %}{% if h['問い'] %}{{ h['問い']['数'] }}{% if h['問い']['まとめて審査した議案'] %}（{{ h['問い']['まとめて審査した議案']|length + 1 }}つの議案をまとめて）{% endif %}{% elif h['ぎかいだより'] is defined %}ぎかいだよりに載っているもの {{ h['ぎかいだより']['数'] }}{% elif h['委員会'] %}まだ数えたものがありません{% else %}委員会の審査はなく、本会議だけで議決しました{% endif %}{% endmacro %}
+{% macro konkyo(L) %}{# もとの資料：資料の名前とページ。字は、市の文章を入れる版だけ #}<ul class="konkyo">{% for k in L %}<li>{% if k['資料'] == '法令' %}{{ jou(k) }}{% elif k['url'] %}{{ genpon(k['url'], k['ページ'], k['資料']) }}{% else %}{{ k['資料'] }}{% endif %}{% if ari and k['資料'] != '法令' %}<span class="ji">「{{ k['字'] }}」</span>{% endif %}</li>{% endfor %}</ul>{% endmacro %}
+{% macro jou(k) %}{# 国の法律：名前と条、版、条文の字。法律の字は、どちらの出し方でも載せる #}<a class="gen" href="{{ k['url'] }}" rel="noopener noreferrer" target="_blank">{{ k['法令'] }}　{{ k['条'] }}{{ soto() }}</a> <small>{{ hi4(k['施行の日']) }}施行の版。e-Gov法令検索から{{ hi4(k['取った日']) }}に取りました。</small><span class="jou">「{{ k['字'] }}」</span>{% endmacro %}
+{% macro bunra(L) %}{% for b in L %}{{ b['文'] }}{% endfor %}{% endmacro %}
+{% macro nanino(s, id, h='h2') %}{# これは何のお金か。説明文は setsumei/<年度>/ のもの #}
+<div class="nani" data-id="{{ id }}"><{{ h }} class="ndai">{{ s['題'] }}</{{ h }}><p class="chu nmei">市の事業名：{{ s['市の事業名'] }}</p>
+{% for b in s['説明'] + s['足した1文'] %}<p class="nbun">{{ b['文'] }}</p>{% endfor %}
+<dl><dt>だれのため</dt><dd>{{ bunra(s['だれのため']) }}</dd><dt>だれに払う</dt>{# 「上の図」は事業のページにだけある #}<dd>{% set w = bunra(s['だれに払う']) %}{{ w if h == 'h2' else w.replace('上の図に', '事業のページの図に') }}</dd><dt>何でまかなう</dt><dd>{{ s['何でまかなう']['文'] }}{% if s['何でまかなう']['法律'] is defined %}<span class="hou">{{ bunra(s['何でまかなう']['法律']) }}</span>{% endif %}</dd>
+<dt>市が減らせるか</dt><dd><b class="kumi3">{{ s['市が減らせるか']['組'] }}</b>{% set t = s['市が減らせるか']['文'] %}{% if s['市が減らせるか']['組'] == 'この資料だけでは分かりません' %}{% for b in t %}{{ b['文'].replace('この資料だけでは分かりません。', '') }}{% endfor %}{% else %}{{ bunra(t) }}{% endif %}</dd>
+<dt>1万円とすると</dt><dd><b>{{ s['1万円とすると'] }}円</b>{% if h == 'h2' %}（一般会計607億円を1万円とすると。職員の人件費は入っていません）{% endif %}</dd></dl>
+<details class="moto"><summary>この説明の、もとの資料</summary>{% for t, L in [('説明', s['説明'] + s['足した1文']), ('だれのため', s['だれのため']), ('だれに払う', s['だれに払う']), ('市が減らせるか', s['市が減らせるか']['文'])] %}<h4>{{ t }}</h4>{% for b in L if b['根拠'] %}<p>{{ b['文'] }}</p>{{ konkyo(b['根拠']) }}{% endfor %}{% endfor %}<h4>何でまかなう</h4>{{ konkyo(s['何でまかなう']['根拠']) }}{% for b in s['何でまかなう']['法律']|default([]) %}<p>{{ b['文'] }}</p>{{ konkyo(b['根拠']) }}{% endfor %}</details>
+</div>{% endmacro %}
+{% macro toi47(ji) %}{# お問い合わせのフォームへのリンク。住所は site_settei.json の「お問い合わせ」。空なら、字だけ #}{% if TOI47 %}<a class="toi47" href="{{ TOI47 }}" rel="noopener noreferrer" target="_blank">{{ ji }}{{ soto() }}</a>{% else %}{{ ji }}{% endif %}{% endmacro %}
+{% macro aichu() %}<p class="chu aichu">説明は、市の資料や国の法律をもとに AI が下書きし、機械と別の AI で確かめたものです。まちがいを見つけたら{{ toi47('教えてください') }}。</p>{% endmacro %}
+{% macro honto(v, s=True) %}{# 本当の額。1万円の額のすぐ下に、小さく置く #}<p class="honto{{ ' ookii' if s }}">本当の額は <span>{{ yomu(v) }}</span>{% if s %} <small class="sen10">{{ sen(v) }}</small>{% endif %}</p>{% endmacro %}
+{% macro maru(n) %}{% if n %}{{ '{:,}'.format(n) }}<small>円</small>{% else %}<span class="miman">1円未満</span>{% endif %}{% endmacro %}
+{% macro michi2(L) %}{# 場所の道しるべ：[絵, 名前, 行き先]。最後は、いまいる所 #}<nav class="shirube" aria-label="いまいる所"><ol>{% for e, n, u in L %}<li>{% if u %}<a href="{{ u }}">{% else %}<span aria-current="page">{% endif %}{% if e == 'kanban' %}<svg class="ec" viewBox="0 0 44 36" aria-hidden="true"><path d="M9 18V36M35 18V36" class="ashi"/><rect y="4" width="44" height="18" rx="4" class="ita"/></svg>{% else %}{{ ec(e) }}{% endif %}<b>{{ n }}</b>{% if u %}</a>{% else %}</span>{% endif %}</li>{% endfor %}</ol></nav>{% endmacro %}
+{% macro obi10(L) %}{# 帯と、その名前。長さは割合。帯の中の％は、入る太さのときだけ #}<div class="tate"><div class="tobi" aria-hidden="true">{% for x in L %}<i class="c{{ x['色']|default(loop.index0) }}" style="flex-grow:{{ '%.3f'|format(x['比']) }}">{% if x['比'] >= 14 %}<span>{{ x['％'] }}</span>{% endif %}</i>{% endfor %}</div>
+<ul class="tna">{% for x in L %}<li><i class="c{{ x['色']|default(loop.index0) }}"></i><b>{% if x['絵']|default(none) %}<a href="../index.html#dokokara/{{ x['絵'] }}">{{ x['n']|oru }}</a>{% else %}{{ x['n']|oru }}{% endif %}</b><span class="tpct">{{ x['％'] }}</span><span class="tgk">{{ yomu(x['額']) }}</span>{% if x['ha'] %}<span class="tha">{{ ('払う先：' ~ x['ha'])|oru40 }}</span>{% endif %}{% if x['中身']|default(none) %}<span class="tha naka38">中身：{% for w in x['中身'].split('、') %}<span>{{ w.rsplit(' ', 1)[0] }} <span>{{ w.rsplit(' ', 1)[1] }}{{ '、' if not loop.last }}</span></span>{% endfor %}</span>{% endif %}</li>{% endfor %}</ul></div>{% endmacro %}
+{% macro atama10(e, na, ban, gaku, L, wake, gi=None) %}{# 款・項の頭：絵、1万円のうちの額、本当の額、「分けると」の帯。4つめからは同じ色 #}<section class="kan10"><div class="kane">{{ ec(e) }}</div><div class="kagaku"><h1>{{ na }}</h1><p class="ban">{{ ban }}</p><p class="nochi">{{ WA }}の一般会計を1万円とすると</p>{% if gaku %}<p class="okane">{{ maru(man1(gaku)) }}</p>{{ honto(gaku) }}{% else %}<p class="ookii">{{ yen(gaku) }}</p>{% endif %}</div>
+{% if L|length > 1 %}<div class="wakeru"><h2>分けると</h2><div class="strip10" aria-hidden="true">{% for u, n, v in L %}<i class="c{{ [loop.index0, 3]|min }}" style="flex-grow:{{ '%.3f'|format(v / gaku * 100) }}"></i>{% endfor %}</div><ul class="tna yoko">{% for u, n, v in L %}<li><i class="c{{ [loop.index0, 3]|min }}"></i><b>{% if u %}<a href="{{ u }}">{{ n }}</a>{% else %}{{ n }}{% endif %}</b><span class="tpct">{% if man1(v) %}{{ '{:,}'.format(man1(v)) }}円{% else %}1円未満{% endif %}</span></li>{% endfor %}</ul>{% if L|length > 4 %}<p class="chu">額の大きい3つに、色を付けています。残りは、どれも同じ色です。</p>{% endif %}</div>{% endif %}{% if gi %}{{ gikaigyou(gi) }}{% endif %}</section>{% endmacro %}
+{% macro ede(u) %}{# 「どこから来た？」の場面への行。入口の2ページだけ（財源1つずつのページには出さない） #}<p class="ede"><a href="{{ u }}index.html#dokokara">絵で見る（どこから来た？）</a></p>{% endmacro %}
+{% macro soto() %}{# ほかのサイトへ出る印 #}&#8288;<svg class="soto" viewBox="0 0 12 12" aria-hidden="true"><path d="M4 1.5h6.5V8M10.2 1.8 2 10" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>{% endmacro %}
+{% macro gikaigyou(g) %}{# 款・項・財源の頭の1行 #}<p class="gikai11">議会では：委員会で {{ g['問い'] }}問（{{ g['短い名前'] }}の区切り）。<a href="{{ g['url'] }}">質疑を読む（みらい議会＠高山市へ）{{ soto() }}</a></p>{% endmacro %}
+{% macro gikai10(L, kan) %}{# 箱の全体が、みらい議会＠高山市の、その款の区切りへのリンク。大きな契約は箱の下。2件以上なら、同じページの一覧（keiyaku1）へのリンク1つ #}{% set g = GK[kan] %}<li class="gikai10"><a class="hako11" href="{{ g['url'] }}"><span>議会</span><b class="gian">予算の議案（{{ GI['議案番号'] }}）</b><span class="toi">委員会で {{ g['問い'] }}問</span><span class="kugi">（{{ g['短い名前'] }}の区切り）</span><b class="kekka">{{ hi(GI['議決の日']) }} {{ GI['結果'] }}</b><span class="yomu11">質疑を読む（みらい議会＠高山市へ）{{ soto() }}</span></a>{% if L|length == 1 %}<a href="../keiyaku/{{ L[0].id }}.html">大きな契約を見る</a>{% elif L %}<a href="#keiyaku1">大きな契約を見る（{{ L|length }}件）</a>{% endif %}</li>{% endmacro %}
+{% macro ai15(t, satei=true, Q=none, na='', hd='自分の AI に聞く') %}{# Q: 建物の質問、na: 1つのページに欄がいくつもあるとき、選ぶ丸の組を分ける名前。 satei: 要求と査定の額があるか。無ければ、質問4を出さない。 自分の AI に聞く：質問と資料の文。スクリプトなしでも、開いて読めて、選んで写せる。どこへも送らない #}<details class="ai15"><summary>{{ hd }}</summary><div class="ai-naka">
+<fieldset class="ai-js"><legend>質問を選ぶ</legend>{% for q in (Q or (SHITSU if satei else SHITSU[:3] + SHITSU[4:])) %}<label><input type="radio" name="ai-q{{ na }}" value="{{ loop.index0 }}" autocomplete="off"{{ ' checked' if loop.first }}><span>{{ q if not loop.last else '自分で質問を書く' }}</span></label>{% endfor %}</fieldset>
+<p class="ai-js"><button type="button" class="ai-utsusu">この質問と資料をコピーする</button></p><p class="ai-kekka" role="status"></p>
+<details class="ai-bun"><summary>コピーする文を見る</summary><p class="chu">ボタンでコピーできないときは、下の文を全部選んで、コピーしてください。</p><textarea readonly rows="16" aria-label="コピーする文" autocomplete="off" spellcheck="false">
+{{ t }}</textarea></details>
+<p class="chu ai-chu">予算ナビは AI を動かしていません。答えるのは、貼った先の AI です。AI はまちがうことがあります。もとの資料で確かめてください。</p></div></details>{% endmacro %}
+{% macro shitei19(d, dare) %}{# 指定管理者。dare: 「だれに払う？」の見出しが、もう出ているか #}{% if not dare %}<h2 class="dare">だれに払う？</h2>{% endif %}<div class="shitei19"><p class="mi19">{{ d['見出し'] }}</p><ul>{% for a, b in d['団体'] %}<li><strong>{{ a }}</strong><div>{% for q in b.split('、') %}<span>{{ q }}{{ '、' if not loop.last }}</span>{% endfor %}</div></li>{% endfor %}</ul>{% if d['ほか'] %}<p class="hoka19">{{ d['ほか'] }}</p>{% endif %}{% if d['額'] %}<p class="gaku19">{{ d['額'] }}</p>{% endif %}<p class="setsu19">{{ d['説明'] }}</p></div>{% endmacro %}
+{% macro gian19(d) %}<div class="gian19">{% for a, u in d['議案'] %}<p>{{ a }}<a href="{{ u }}">{{ LINK19 }}{{ soto() }}</a></p>{% endfor %}</div>{% endmacro %}
+{% macro migi10(z, d=none) %}<div class="hako10 migi10"><h2>何に使う？</h2>{{ obi10(z['右']) }}{% if z['だれ'] %}<h2 class="dare">だれに払う？</h2><ul class="dare10">{% for w in z['だれ'] %}<li>{{ w }}</li>{% endfor %}</ul>{% endif %}{% if d %}{{ shitei19(d, z['だれ']) }}{% endif %}</div>{% endmacro %}
+{% macro zuhyou(z) %}<h2>図と同じ数字</h2><div class="hyou"><table id="zu10"><thead><tr><th></th><th>名前</th><th>額</th><th>割合</th></tr></thead><tbody>{% for w, L in [('どこから来た', z['左']), ('何に使う', z['右'])] %}{% for q in L %}<tr><td>{{ w }}</td><td>{{ q['n'] }}{% if q['ha'] %}<small>　払う先：{{ q['ha'] }}</small>{% endif %}{% if q['中身']|default(none) %}<small>　中身：{{ q['中身'] }}</small>{% endif %}</td><td>{{ yen(q['額']) }}</td><td>{{ q['％'] }}</td></tr>{% endfor %}{% endfor %}</tbody></table></div>{% endmacro %}
+{% macro zue(z) %}{# 事業シートの無い絵の「お金の通り道」。z は zu10.py の zue #}{{ michi2(z['道']) }}<section class="zu10" aria-label="お金の通り道"><div class="hako10 hidari10"><h2>どこから来た？</h2>{{ obi10(z['左']) }}</div><div class="yaji" aria-hidden="true"></div>
+<div class="naka10"><p class="nani10">何のお金？</p><div class="naka-e">{{ ec(z['絵']) }}</div><h1>{{ z['名前']|oru }}</h1><p class="nmei10">{{ z['小さく']|oru }}</p><p class="nochi">1万円のうち</p><p class="okane">{{ maru(z['円']) }}</p>{{ honto(z['額']) }}</div>
+<div class="yaji" aria-hidden="true"></div>{{ migi10(z) }}<div class="kimaru"><h2>どう決まった？</h2><ol class="hitotsu">{{ gikai10([], z['款']) }}</ol></div></section>{% endmacro %}
+{% macro gaku(v) %}{% if v is none %}<span class="kara">－</span>{% elif v is string %}{{ v }}{% else %}{{ yen(v) }}{% endif %}{% endmacro %}
+{% macro bunsho(p) %}{% if p['文章'] %}{% set b = p['文章'] %}
+<h2>事業シートの文章</h2>
+<div class="bun">{% for h, t in b['文'] %}<h3>{{ h }}</h3><p class="pre">{{ t }}</p>{% endfor %}</div>
+{% if b['内容'] %}<h3>主な事業内容</h3><div class="hyou"><table class="su"><thead><tr><th>内容</th><th>{{ Y2 }} 最終予算</th><th>{{ Y2 }} 決算</th><th>{{ C7 }}</th><th>{{ Y0 }} {{ b['見出し'][0] or '査定額' }}</th><th>{{ b['見出し'][1] or '' }}</th></tr></thead><tbody>
+{% for r in b['内容'] %}<tr><td>{{ r['新規・拡充の印'] or '' }} {{ r['内容'] }}</td>{% for v in r['額'] %}<td>{{ gaku(v) }}</td>{% endfor %}<td class="pre">{{ r['説明'] or '' }}</td></tr>{% endfor %}</tbody></table></div>{% endif %}
+{% if b['指標'] %}<h3>指標</h3><div class="hyou"><table><thead><tr><th>名前</th>{% for v in b['指標'][0]['値'] %}<th>{{ v['年度'] or '' }} {{ v['種類'] }}</th>{% endfor %}</tr></thead><tbody>{% for r in b['指標'] %}<tr><td>{{ r['名前'] }}</td>{% for v in r['値'] %}<td>{{ v['字'] or '－' }}</td>{% endfor %}</tr>{% endfor %}</tbody></table></div>{% endif %}
+{% for k in b['個票'] %}<details class="kohyou"><summary>主要事業個票{% if k['枝番'] %} {{ k['枝番'] }}{% endif %}　{{ k['内容'] }}</summary><div class="bun">
+{% if k['区分'] %}<p>{{ k['区分']|join('、') }}</p>{% endif %}<h3>目的</h3><p class="pre">{{ k['目的'] }}</p><h3>概要</h3><p class="pre">{{ k['概要'] }}</p>
+{% for d in k['段'] %}<h3>{{ d['見出し'] }}</h3>{% if d['額'] %}<p>{% for a, v in d['額'] %}{{ a }} {{ v }}　{% endfor %}<small>（千円）</small></p>{% endif %}{% if d['経費'] %}<p class="pre">主な経費：{{ d['経費'] }}</p>{% endif %}{% if d['チェック'] %}<p>{{ d['チェック']|join('、') }}</p>{% endif %}{% if d['考え方'] %}<p class="pre">{{ d['考え方'] }}</p>{% endif %}{% for t in d['本文'] %}<p class="pre">{{ t }}</p>{% endfor %}{% endfor %}
+<p>{{ genpon(p.url, k.p, '原本') }}</p></div></details>{% endfor %}
+{% endif %}{% endmacro %}
+{% macro wataru23(L, u='../') %}{# 渡した先の、特別会計の会計 #}{% for k in L %}<p class="wataru23"><a href="{{ u }}kaikei/{{ k['slug'] }}.html">渡した先の会計を見る：{{ k['名前'] }}</a></p>{% endfor %}{% endmacro %}

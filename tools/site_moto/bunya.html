@@ -1,0 +1,18 @@
+{% extends 'base.html' %}{% import 'm.html' as x with context %}
+{% block title %}{{ g['名前'] or '分野の書かれていない事業' }}（市の計画の分野）{% endblock %}
+{% macro hoka(o) %}{% if o['ほかの書き方'] %}<p class="chu">事業シートに、次の名前で書かれている事業も、番号が同じなのでここに入れています：{{ o['ほかの書き方']|join('、') }}</p>{% endif %}{% endmacro %}
+{% block main %}
+<p class="michi"><a href="../index.html">町の絵</a> ＞ <a href="../kuwashiku.html">くわしく調べる</a> ＞ <a href="index.html">市の計画の分野から見る</a></p>
+<h1>{% if g['番号'] %}{{ g['番号'] }} {% endif %}{{ g['名前'] or '分野の書かれていない事業' }}</h1>
+{% if g['名前'] %}<p class="oshirase">高山市が総合計画で付けた分野です。このサイトが分けたものではありません。</p>{% else %}<p class="oshirase">事業シートの「政策分野」「施策分野」の欄が空の事業です。</p>{% endif %}
+{{ hoka(g) }}
+{% for x_ in g['またがる'] %}<p>この分野と、ほかの分野の両方が書かれている事業が {{ x_['事業']|length }} あります。下の計には入っていません：{% for p in x_['事業'] %}<a href="{{ x_.slug }}.html">{{ p['名前'] }}</a>{{ '、' if not loop.last }}{% endfor %}</p>
+{% endfor %}<p class="ookii">{{ g['事業']|length }}事業の計　<strong>{{ yen(g['計']) }}</strong></p>
+<p>事業シートの{{ D8 }}の計です。職員人件費は入っていません。</p>
+{% for s in g['施策'] %}<section id="{{ s.id }}">{% if g['名前'] %}<h2>{% if s['番号'] %}（{{ s['番号'] }}）{% endif %}{{ s['名前'] or '施策分野の名前なし' }}</h2>{{ hoka(s) }}{% endif %}
+<div class="hyou t43"><table class="su bun-jigyou"><thead><tr><th>事業</th><th>{{ D8 }}</th><th>{{ C7 }}</th></tr></thead><tbody>
+{% for p in s['事業'] %}<tr><td><a href="../jigyou/{{ p.id }}.html">{{ p['名前'] }}</a> <small>{{ p['目']['名前'] }}　{{ p['担当課'] }}</small></td><td>{{ yen(p.d) }}</td><td>{{ yen(p.c) }}</td></tr>
+{% endfor %}</tbody><tfoot><tr><th>計（{{ s['事業']|length }}事業）</th><td>{{ yen(s['計']) }}</td><td></td></tr></tfoot></table></div></section>
+{% endfor %}
+{{ x.kotoba(['事業シート', '市長査定額', '当初予算']) }}
+{% endblock %}

@@ -1,0 +1,29 @@
+{% extends 'base.html' %}{% import 'm.html' as x with context %}
+{% block title %}大きな契約{% endblock %}
+{% block main %}
+<h1>大きな契約</h1>
+{% set jr = HR['条例'] %}<section class="jourei"><h2>どんな契約に、議決が要る？</h2>
+<p>市の条例で決まっています。</p>
+<ul><li>工事など：「予定価格1億5,000万円以上の工事又は製造の請負」</li><li>買い入れや売り払いなど：「予定価格2,000万円以上の不動産若しくは動産の買入れ若しくは売払い(土地については、1件5,000平方メートル以上のものに係るものに限る。)又は不動産の信託の受益権の買入れ若しくは売払い」</li></ul>
+<p>このページの契約は、議会が議決したものです。</p>
+<details class="moto"><summary>もとの資料</summary><p>{{ jr['名前'] }}　第2条、第3条。<a class="gen" href="{{ jr['url'] }}" rel="noopener noreferrer" target="_blank">高山市の例規集{{ x.soto() }}</a>（{{ hi4(jr['取った日']) }}に取りました。内容は{{ jr['内容現在'] }}の時点）。リンクは例規集の入口です。条例の名前でさがしてください。</p>{% for a in ['第2条', '第3条'] %}<p>{{ a }}：<span class="jou">「{{ jr['条'][a] }}」</span></p>{% endfor %}</details></section>
+<p>議会の議決が要る大きな契約だけです。市の支払いの全部ではありません。令和5年5月からの分と、ごみ処理施設（令和4年12月）を載せています。</p>
+<p class="narabi" id="narabi"><button type="button" data-n="gaku" aria-pressed="true">額の大きい順</button> <button type="button" data-n="hi" aria-pressed="false">新しい順</button></p>
+<p class="chu" id="narabi-bun">いまは、額の大きい順です。</p>
+<ul class="keiyaku" id="keiyaku">
+{% for k in KEI %}<li data-gaku="{{ k['いまの額'] }}" data-hi="{{ k['並び'] }}" data-i="{{ loop.index0 }}"><h2><a href="keiyaku/{{ k.id }}.html">{{ k['契約の名前'] }}</a></h2>
+<p class="kgaku">{% if k['変更の額'] %}<span class="hajime">はじめ {{ yomu_en(k['はじめの額']) }}</span> → いま <b>{{ yomu_en(k['いまの額']) }}</b>{% else %}<b>{{ yomu_en(k['いまの額']) }}</b>{% endif %}</p>
+{% if k['グループ'] %}<p>相手：{{ k['共同企業体の名前'] or k['グループ'] }}</p>{{ x.kaisha(k['会社']) }}<p>地元の会社（本店が市内）：{% set n = k['会社']|selectattr('組', 'equalto', '本店が市内')|list|length %}{{ '入っています（%d社）'|format(n) if n else '入っていません' }}</p>{% elif k['会社'] %}<p>相手：{{ k['会社'][0]['名前'] }} <span class="kumi">{{ k['会社'][0]['組'] }}</span></p>{% else %}<p>相手：分かりません。{{ k['相手の注'] }}</p>{% endif %}
+<p>議決日：{% for h in k['議案'] %}{% if k['議案']|length > 1 or h['種類'] == '変更' %}{{ h['種類'] }} {% endif %}{{ h['議決日の字'] }}{{ '、' if not loop.last }}{% endfor %}</p>
+<p>議会で問われた数：{% for h in k['議案'] %}{% if k['議案']|length > 1 %}{{ h['種類'] }}のとき {% endif %}{{ x.toi(h) }}{{ '、' if not loop.last }}{% endfor %}</p>
+<p><a class="ire2" href="keiyaku/{{ k.id }}.html">もっと見る</a></p></li>
+{% endfor %}</ul>
+{{ x.kumibun() }}
+<h2>載せているもの</h2>
+<ul><li>議案書の額です。{{ KEI|length }}件あります。議決のあとで額が変わった契約は、もとの契約と1つにしています。</li>
+<li>議決が要る額に届かない工事や買い物、契約の額が小さい変更は、議案に出ないので、ここにはありません。</li>
+<li>公の施設の指定管理者の指定も議会で議決しますが、額が議案に無いので、載せていません。</li>
+{% if KEI_MADA %}<li>令和8年12月の定例会に出た次の契約は、議決の結果を確かめられていないので、載せていません：{% for k in KEI_MADA %}{{ k['契約の名前'] }}{{ '、' if not loop.last }}{% endfor %}</li>{% endif %}
+<li>「議会で問われた数」は、委員会の会議録から、みらい議会＠高山市が数えたものです。</li></ul>
+{% endblock %}
+{% block ashi %}議会で議決した契約の額で、予算や決算の額ではありません。{% endblock %}

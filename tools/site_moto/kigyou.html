@@ -1,0 +1,36 @@
+{% extends 'base.html' %}{% import 'm.html' as x with context %}{% import 't23.html' as t with context %}
+{% block hidari41 %}{% endblock %}{% block migi41 %}水道と下水道の絵{% endblock %}
+{% block title %}{{ k['名前'] }}（{{ k['会計名'] }}）{% endblock %}
+{% block modoru %}../index.html#kigyou{% endblock %}{% block modoruji %}水道と下水道の絵へ戻る{% endblock %}
+{% block ashi %}{{ WA }}・企業会計の当初予算です。決算ではありません。{% endblock %}
+{% macro uchi(u) %}{% if u['種'] == '市' %}<span class="tha">{{ t.saifu() }}{{ ('うち ' ~ yomu(u['額']) ~ 'は、')|oru39 }}<a href="#shi24">{{ '市の財布から来たお金'|oru39 }}</a><br>{{ ('予算書では「' ~ u['名'] ~ '」')|oru39 }}</span>
+{% elif u['種'] == '来' %}<span class="tha">{{ ('うち ' ~ yomu(u['額']) ~ 'は、')|oru39 }}<span class="or"><a href="{{ u['u'] }}">「{{ u['だれ'] }}」の会計</a>から</span>{{ '来たお金'|oru39 }}<br>{{ ('予算書では「' ~ u['名'] ~ '」')|oru39 }}</span>
+{% elif u['種'] == '渡' %}<span class="tha">{{ ('うち ' ~ yomu(u['額']) ~ 'は、')|oru39 }}<span class="or"><a href="{{ u['u'] }}">「{{ u['だれ'] }}」の会計</a>へ</span>{{ '渡すお金'|oru39 }}<br>{{ ('予算書では「' ~ u['名'] ~ '」')|oru39 }}</span>
+{% elif u['種'] == '退' %}<span class="tha">{{ ('うち ' ~ yomu(u['額']) ~ 'は、')|oru39 }}<span class="or"><a href="{{ u['u'] }}">市の財布（一般会計）</a>へ</span>{{ '渡すお金（職員の退職手当の積み立て）'|oru39 }}</span>
+{% else %}<span class="tha">{{ ('うち ' ~ yomu(u['額']) ~ 'は、')|oru39 }}{{ 'ほかの会計から来たお金'|oru39 }}<br>{{ ('予算書では「' ~ u['名'] ~ '」。「' ~ u['だれ'] ~ '」の会計の予算書に、同じ名前の行はありません。')|oru39 }}</span>{% endif %}{% endmacro %}
+{% macro obi24(s) %}<div class="tate obi24" style="--n:{{ '%.5f'|format(s['長さ']) }}"><div class="tobi" aria-hidden="true">{% for q in s['帯'] %}<i class="c{{ q['色'] }}" style="flex-grow:{{ '%.3f'|format(q['比']) }}">{% if q['市'] and not q['全'] %}<u style="--p:{{ '%.3f'|format(q['市の比']) }}%"></u>{% endif %}{% if q['長'] >= 14 %}<span>{{ q['％'] }}</span>{% endif %}</i>{% endfor %}</div>
+<ul class="tna">{% for q in s['帯'] %}<li{% if q['全'] %} class="saifu-kara"{% endif %}><i class="c{{ q['色'] }}"></i><b>{{ q['n']|oru }}</b><span class="tpct">{{ q['％'] }}</span><span class="tgk">{{ yomu(q['額']) }}</span>{% if q['中身'] %}<span class="tha naka24">中身：{% for a, v in q['中身'] %}<span>{{ (a ~ ' ' ~ yomu(v))|oru39 }}{{ '、' if not loop.last }}</span>{% endfor %}</span>{% endif %}{% for u in q['うち'] %}{{ uchi(u) }}{% endfor %}</li>{% endfor %}</ul></div>{% endmacro %}
+{% block main %}
+{{ t.michi([['machi', '町', '../index.html'], ['t_saifu', '水道と下水道の財布', '../index.html#kigyou'], [k['絵'], k['名前'], None]]) }}
+{{ t.chuui(k) }}
+<section class="atama24"><div class="naka-e">{{ ec(k['絵']) }}</div><div><h1>{{ k['名前']|oru }}</h1><p>予算書の名前：{{ k['会計名']|oru }}</p>{{ t.man26(k, k['額'], 'k') }}<p class="sen23">本当の額は、下の2つの図の「出るお金」を合わせた額です。</p></div></section>
+{% for z in k['図'] %}<section class="zu24"><h2>{{ z['題'] }}</h2><p class="kotoba24">予算書の言葉では「{{ z['言葉'] }}」</p>
+<div class="futatsu24">{% for s in z['側'] %}<div class="hako10"><h3>{{ s['題'] }}</h3>{{ obi24(s) }}</div>{% endfor %}</div>
+<p class="narabe24">{% for s in z['側'] %}<span>{{ s['題'] }} <b>{{ yomu(s['額']) }}</b>{{ '、' if not loop.last }}</span>{% endfor %}</p>
+{% if z['文'] %}<p class="bun24">予算書の文（第4条）には、こう書かれています。<q>{{ z['文'] }}</q></p>{% elif z['多い'] %}<p class="bun24">出るお金のほうが多い分を何でうめるかは、予算書の文（第3条）には書かれていません。</p>{% endif %}
+{% for a, b in z['説明'] %}<p class="chu setsu24">ことばの説明　<b>{{ a }}</b>：{{ b }}</p>{% endfor %}</section>
+{% endfor %}<p class="chu">4つの帯の長さは、同じ物差しです。％は、その箱の中での割合です。</p>
+<section id="shi24"><h2>{{ t.saifu() }}市の財布から来たお金</h2><ul>{% for q in k['市'] %}<li><b>{% for a in q['名'] %}「{{ a }}」{{ 'と' if not loop.last }}{% endfor %}</b><span class="futa24"><span>この会計の予算書では <strong>{{ yomu(q['額']) }}</strong></span> <span>市の財布の予算書では <strong>{{ yomu(q['払う']) }}</strong></span></span><small>市の財布の側のページ：{% for m in q['目'] %}<a href="../moku/{{ m.slug }}.html">{{ m['名前'] }}（{{ m['款']['名前'] }}）</a>{{ '、' if not loop.last }}{% endfor %}</small></li>{% endfor %}</ul></section>
+<section class="zu24 kimaru kime24"><h2>どう決まった？</h2><ol class="hitotsu">{{ t.gikai(k) }}</ol></section>
+<section class="nendo21 nendo24"><h2>年度ごとの額（当初予算）</h2>{% for z in k['図'] %}<h3>{{ z['題'] }}</h3>{% for s in z['側'] %}<p>{{ s['題'] }}　<span>{{ WA }} <b>{{ yomu(s['額']) }}</b></span> <span>{{ WAMAE }} <b>{{ yomu(s['前']) }}</b></span></p>{% endfor %}{% endfor %}</section>
+<section id="jigyou23"><h2>この会計の事業　{{ k['事業']|length }}件</h2>
+<p class="chu">事業シートのあるものです。事業シートの額には、職員の給料などが入っていません。企業債償還金などには、事業シートがありません。そのため、上の図の額とは違います。</p>
+<ul class="ken">{% for p in k['事業'] %}{{ t.fuda(p, '../', 'kigyou') }}{% endfor %}</ul></section>
+<details class="tatami" id="suuji"><summary>くわしい数字（予算書の款・項・目）</summary>
+<p>予算書の字のままです。単位は千円です。「前年度」は、{{ WAMAE }}の当初予算です。</p>
+{% for z in k['図'] %}{% for d, L in z['表'] %}<h2>{{ z['題'] }}：{{ z['側'][loop.index0]['題'] }}</h2>{{ t.hyou(L, 'h24-' ~ loop.index0 ~ ('a' if z['言葉'][0] == '収' else 'b')) }}
+{% endfor %}{% endfor %}</details>
+<details class="tatami" id="motos"><summary>もとの資料</summary>
+<ul><li>{{ x.genpon(K24['予算書'], k['ページ'], '予算書の款・項・目') }}</li><li>{{ x.genpon(K24['予算書'], k['文のページ'], '予算書の文（第4条）') }}</li><li><a class="gen" href="{{ k['シートの場所'] }}" rel="noopener noreferrer" target="_blank">市の事業シート</a></li></ul></details>
+{{ x.kotoba(['款・項・目', '当初予算', '予算書', '事業シート']) }}
+{% endblock %}

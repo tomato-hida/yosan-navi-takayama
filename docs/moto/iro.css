@@ -1,0 +1,32 @@
+/* 予算ナビ＠高山市：全部のページの色と字は、ここで決める（町の絵の色）。ほかの CSS は、この変数だけを読む */
+:root{color-scheme:light;
+--ink:#16304a;--deep:#1d4e73;--snow:#f4fafd;--sora:#5db6e2;--sora2:#bfe6f6;--red:#d23c28;--gold:#f5bd33;--goldd:#c98a10;
+--b0:#f5bd33;--b1:#ff8f70;--b2:#7fd1c0;--b3:#c9d6df;--b4:#b7a6ee;--b5:#6fa8e6;--b6:#c8a06a;--b7:#ee8fc0;--b8:#a9c94f;--b9:#c7637f;--b10:#3f9c8a;--b11:#e6d3a3;--b12:#8c5a3c;
+--shita:#e2eff5;--sen:#bcd3e2;--usu:#46606f;--shiro:#fff;--akarui:#ffe08a;--awai:#fff7dc;
+--moji:"BIZ UDPGothic","Hiragino Maru Gothic ProN","Yu Gothic UI",sans-serif}
+/* 季節の景色（町の絵のページだけ）。冬がもとの色。shimo=空のいちばん下、ya=山（上から下）、yak=山のかげ、yu・he・ha=地面、hi=空の丸、kiA〜kiC=木（明るい所とかげ） */
+:root{--so1:var(--sora);--so2:var(--sora2);--shimo:var(--snow);--ya0:#fff;--ya3:#7fb4d3;--yak:#a7cfe4;--hi:#fff3c4;
+--yu1:#d9edf6;--yu2:#eaf5fa;--yu3:#f4fafd;--he1:#cfe6f2;--he2:#dfedf4;--ha1:#cfe6d8;--ha2:#e2efdc;--ha3:#d5e8d0;--us1:#fff;--us2:#e3edf3;--us3:#a9bfcc}
+html:not([data-kisetsu=fuyu])[data-kisetsu]{--us1:#cfa77c;--us2:#b98e63;--us3:#a67c52}
+html[data-kisetsu=haru]{--so1:#8ed0ee;--so2:#d9f0f4;--shimo:#e3f2cb;--ya0:#fff;--ya1:#f1f8ee;--ya2:#b3d99a;--ya3:#86c07c;--yak:#cfe3cf;--hi:#ffe07a;
+--yu1:#dcefbd;--yu2:#e6f4cd;--yu3:#d3eab0;--he1:#d6ecb6;--he2:#e4f3cb;--ha1:#cfe8ae;--ha2:#e4f3cb;--ha3:#d8edba;--kiA:#f6bfd2;--kiAk:#eda3bd;--kiB:#a5d36a;--kiBk:#8abf52;--kiC:#fbd5e1;--kiCk:#f2b4c9}
+html[data-kisetsu=natsu]{--so1:#45a5e2;--so2:#a9dcf5;--shimo:#c4e6a8;--ya0:#3f8f58;--ya1:#4f9f63;--ya2:#6bb673;--ya3:#97cf8e;--yak:#347a4b;--hi:#ffe14d;
+--yu1:#b5de97;--yu2:#c6e7ab;--yu3:#a6d687;--he1:#b0db92;--he2:#c4e6a8;--ha1:#a6d687;--ha2:#c4e6a8;--ha3:#b5de97;--kiA:#2f8a4c;--kiAk:#21703a;--kiB:#3f9a56;--kiBk:#2b7d42;--kiC:#2a7d54;--kiCk:#1e6442}
+html[data-kisetsu=aki]{--so1:#63b1ea;--so2:#d5ebf8;--shimo:#f6ecce;--ya0:#c9472f;--ya1:#df7434;--ya2:#eba53f;--ya3:#f0cd7c;--yak:#ad3a26;--hi:#ffe07a;
+--yu1:#f1e4bd;--yu2:#f6ecce;--yu3:#ead9a8;--he1:#efe1b6;--he2:#f6ecce;--ha1:#ead9a8;--ha2:#f6ecce;--ha3:#efe1b6;--kiA:#d9482f;--kiAk:#b83722;--kiB:#ee9a2e;--kiBk:#d67f18;--kiC:#e9bd3a;--kiCk:#cfa023}
+/* 青海波：全部のページのいちばん下の、かざりの帯。もようは半径24の円を重ねたもの。大きさは画面の幅で変えない */
+.nami{height:48px;position:sticky;top:100vh;background:#1d4e73 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='24' viewBox='0 0 48 24' fill='none' stroke='%234d82a6' stroke-width='1.6'%3E%3Cg transform='translate(0 0)'%3E%3Ccircle r='24' fill='%231d4e73' stroke='none'/%3E%3Ccircle r='22.5'/%3E%3Ccircle r='16'/%3E%3Ccircle r='9.5'/%3E%3Ccircle r='3.5'/%3E%3C/g%3E%3Cg transform='translate(48 0)'%3E%3Ccircle r='24' fill='%231d4e73' stroke='none'/%3E%3Ccircle r='22.5'/%3E%3Ccircle r='16'/%3E%3Ccircle r='9.5'/%3E%3Ccircle r='3.5'/%3E%3C/g%3E%3Cg transform='translate(24 12)'%3E%3Ccircle r='24' fill='%231d4e73' stroke='none'/%3E%3Ccircle r='22.5'/%3E%3Ccircle r='16'/%3E%3Ccircle r='9.5'/%3E%3Ccircle r='3.5'/%3E%3C/g%3E%3Cg transform='translate(0 24)'%3E%3Ccircle r='24' fill='%231d4e73' stroke='none'/%3E%3Ccircle r='22.5'/%3E%3Ccircle r='16'/%3E%3Ccircle r='9.5'/%3E%3Ccircle r='3.5'/%3E%3C/g%3E%3Cg transform='translate(48 24)'%3E%3Ccircle r='24' fill='%231d4e73' stroke='none'/%3E%3Ccircle r='22.5'/%3E%3Ccircle r='16'/%3E%3Ccircle r='9.5'/%3E%3Ccircle r='3.5'/%3E%3C/g%3E%3Cg transform='translate(24 36)'%3E%3Ccircle r='24' fill='%231d4e73' stroke='none'/%3E%3Ccircle r='22.5'/%3E%3Ccircle r='16'/%3E%3Ccircle r='9.5'/%3E%3Ccircle r='3.5'/%3E%3C/g%3E%3Cg transform='translate(0 48)'%3E%3Ccircle r='24' fill='%231d4e73' stroke='none'/%3E%3Ccircle r='22.5'/%3E%3Ccircle r='16'/%3E%3Ccircle r='9.5'/%3E%3Ccircle r='3.5'/%3E%3C/g%3E%3Cg transform='translate(48 48)'%3E%3Ccircle r='24' fill='%231d4e73' stroke='none'/%3E%3Ccircle r='22.5'/%3E%3Ccircle r='16'/%3E%3Ccircle r='9.5'/%3E%3Ccircle r='3.5'/%3E%3C/g%3E%3C/svg%3E") 50% 0/48px 24px}@media print{.nami{display:none}}
+/* 頭の帯：全部のページで同じ */
+.na{font-size:14px;line-height:1.6;font-weight:700;margin:0 0 8px}.na span{font-weight:500;display:inline-block}.na b{margin-right:8px}
+.bk{display:inline-block;font:700 16px/1.6 var(--moji);color:var(--ink);background:var(--shiro);border:3px solid var(--ink);border-radius:99px;padding:7px 20px;margin-bottom:10px;text-decoration:none;cursor:pointer}.bk:hover{background:var(--ink);color:var(--shiro)}
+/* 本当の額：どの画面でも、1万円の額のすぐ下に、ふつうの太さと色の小さい字で。目立たせない */
+.honto{font-size:16px;font-weight:500;line-height:1.6;color:inherit}.honto span{display:inline-block}.honto small{color:inherit;white-space:nowrap;font-size:.85em}
+/* お問い合わせのリンク：言葉の途中で折らない */
+.toi47{white-space:nowrap}
+/* 下のはしの帯：幅620px以下の画面だけ。印刷には出さない。--ob41 は、帯の高さと iPhone の下の線の分。ページの下に、同じ高さの余白を足す */
+:root{--ob41:calc(50px + env(safe-area-inset-bottom,0px))}.modo41{display:none}
+@media screen and (max-width:620px){html.ob41{scroll-padding-bottom:var(--ob41)}html.ob41 body,body.ob41{padding-bottom:var(--ob41)}
+.modo41{position:fixed;left:0;right:0;bottom:0;z-index:6;display:grid;gap:0;grid-template-columns:minmax(0,1fr) auto;background:var(--sora2);border-top:2px solid var(--ink);padding-bottom:env(safe-area-inset-bottom,0px)}
+.modo41 .hi41,.modo41 .mi41{display:flex;align-items:center;justify-content:center;min-height:48px;margin:0;padding:2px 10px;border:0;border-radius:0;background:var(--shiro);color:var(--ink);font:700 16px/1.3 var(--moji);text-align:center;text-decoration:none;cursor:pointer}
+.modo41 .mi41{grid-column:2;min-width:40vw;white-space:nowrap;background:var(--sora2)}.modo41 .hi41+.mi41{border-left:2px solid var(--ink)}.modo41 .hi41[hidden]+.mi41,.modo41 .mi41:first-child{grid-column:1/-1;border-left:0}
+.modo41 .hi41:active,.modo41 .mi41:active{background:var(--gold)}.modo41 .hi41:focus-visible,.modo41 .mi41:focus-visible{outline:3px solid var(--red);outline-offset:-4px;border-radius:8px}}

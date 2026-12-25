@@ -1,0 +1,29 @@
+{% extends 'base.html' %}{% import 'm.html' as x with context %}{% import 't23.html' as t with context %}
+{% block hidari41 %}<a class="hi41" href="../kaikei/{{ p['会計']['slug'] }}.html">← {{ p['会計']['名前'] }}</a>{% endblock %}
+{% block migi41 %}別の財布の絵{% endblock %}
+{% block title %}{{ p['名前'] }}（{{ p['会計']['名前'] }}）{% endblock %}
+{% block modoru %}../index.html#tokubetsu{% endblock %}{% block modoruji %}別の財布の絵へ戻る{% endblock %}
+{% block ashi %}{{ WA }}・特別会計の当初予算です。決算ではありません。{% endblock %}
+{% block main %}
+{% set k = p['会計'] %}{% set z = p['図'] %}{% set iru = p['入っている']|length %}
+{{ t.michi([['machi', '町', '../index.html'], ['t_saifu', '別の財布', '../index.html#tokubetsu'], [k['絵'], k['名前'], '../kaikei/' ~ k['slug'] ~ '.html'], [k['絵'], 'この事業', None]]) }}
+{{ t.chuui() }}
+<section class="zu10" aria-label="お金の通り道"><div class="hako10 hidari10"><h2>どこから来た？</h2>{{ t.obi(z['左']) }}</div><div class="yaji" aria-hidden="true"></div>
+<div class="naka10"><p class="nani10">何のお金？</p><div class="naka-e">{{ ec(k['絵']) }}</div>{% if iru > 1 %}<h1>{% for n in p['入っている'] %}<span class="iru23">{{ n|oru }}</span>{% endfor %}</h1><p class="nmei10">{{ (iru ~ 'つの事業が、1枚のシートに入っています。額は' ~ iru ~ 'つを合わせたものです。')|oru }}</p>{% else %}<h1>{{ p['名前']|oru }}</h1>{% endif %}<p class="nmei10">{{ k['会計名']|oru }}</p>{{ t.man26(p, p.d, 't') }}</div>
+<div class="yaji" aria-hidden="true"></div><div class="hako10 migi10"><h2>何に使う？</h2>{{ t.obi(z['右']) }}</div>
+<div class="kimaru"><h2>どう決まった？</h2><ol>{% for n, i in [('課の要求', 3), ('財務部の査定', 4), ('市長の査定', 5)] %}<li><span>{{ n }}</span><b>{% set v = p['行'][0]['額'][i] %}{{ '—' if v is none else yomu(v) }}</b></li>{% endfor %}{{ t.gikai(k, true) }}</ol></div></section>
+<section class="nendo21"><h2>年度ごとの額（当初予算）</h2><p><span>{{ WA }} <b>{{ yomu(p.d) }}</b></span> <span>{{ WAMAE }} <b>{{ '書かれていません' if p.c is none else yomu(p.c) }}</b></span></p></section>
+<p class="ban">事業番号 {{ p['番号'] }}　{{ p['番号の字'] }}　担当課 {{ p['担当課'] }}</p>
+{% if p['文章'] %}<details class="tatami" id="yomu"><summary>説明を読む</summary>{{ x.bunsho(p) }}</details>
+{% endif %}<details class="tatami" id="suuji"><summary>くわしい数字</summary>
+{% if z['注']|default(none) %}<p class="chu">{{ z['注'] }}</p>
+{% endif %}<h2>金額</h2>
+<div class="hyou"><table class="su" id="kingaku"><thead><tr><th></th>{% for c in RETSU %}<th>{{ c }}</th>{% endfor %}</tr></thead><tbody>
+{% for g in p['行'] %}<tr><th>{{ g['名前'] }}{% if g['財源'] %}<small class="zn">{{ g['財源'] }}</small>{% endif %}</th>{% for v in g['額'] %}<td>{{ yen(v) }}</td>{% endfor %}</tr>
+{% endfor %}</tbody></table></div>
+<p class="chu">「－」は、事業シートの欄が空のものです。0 と書かれているものとは分けています。事業シートの額は、職員人件費を除いたものです。</p>
+<p class="chu">財源の名前は、事業シートの字のままです。この年度に額の無い財源の名前が、入っていることがあります。</p></details>
+<details class="tatami" id="motos"><summary>もとの資料</summary>
+<p>{{ x.genpon(p.url, p.p[0], '市の事業シート') }}{% if p.p|length > 1 %}　続き：{% for q in p.p[1:] %}<a href="{{ p.url }}#page={{ q }}" rel="noopener noreferrer" target="_blank">{{ q }}ページ</a> {% endfor %}{% endif %}</p></details>
+{{ x.kotoba(['款・項・目', '事業シート', '要求額', '財務部査定額', '市長査定額', '最終予算・決算', '当初予算', '国庫支出金・県支出金', '一般財源']) }}
+{% endblock %}

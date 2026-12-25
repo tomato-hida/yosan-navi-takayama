@@ -1,0 +1,31 @@
+{% extends 'base.html' %}{% import 'm.html' as x with context %}
+{% block title %}{{ h['名前'] }}{% endblock %}
+{% block main %}
+{% set mc = KAN_E[k['名前']] %}{% set S = [['machi', '町', '../index.html']] %}{% if mc['番地'] %}{% set _ = S.append([mc['絵'], mc['名前'], '../index.html#' ~ mc['番地']]) %}{% endif %}{% set _ = S.extend([[mc['絵'], k['名前'], '../kan/' ~ k['番号'] ~ '.html'], ['kanban', h['名前'], None]]) %}{{ x.michi2(S) }}
+{% set r = [] %}{% for m in h['目'] %}{% if m['本年度'] %}{% set _ = r.append(['../moku/' ~ m.slug ~ '.html', m['名前'], m['本年度']]) %}{% endif %}{% endfor %}
+{% set ban %}款{{ k['番号'] }} {% if h['番号'] %}項{{ h['番号'] }}{% else %}項（番号なし）{% endif %}{% endset %}{{ x.atama10(mc['絵'], h['名前'], ban, h['本年度'], r|sort(attribute=2, reverse=true), '目', GK[k['名前']]) }}
+<p class="michi"><a href="../index.html">町の絵</a> ＞ <a href="../kan/{{ k['番号'] }}.html">{{ k['名前'] }}</a> ＞ {{ h['名前'] }}</p>
+<p>前年度は {{ yen(h['前年度']) }}、比較は {{ yen(h['比較'], True) }}。{{ k['名前'] }}に対する割合は {{ wari(h['本年度'] or 0, k['本年度']) }}、歳出の総額に対する割合は {{ wari(h['本年度'] or 0, total) }}。</p>
+{% set P = h['目']|map(attribute='事業')|sum(start=[]) %}{% if P %}<h2>この項の事業</h2><p>1万円のうちの額です。押すと、お金の通り道が見られます。事業シートの額で、職員の給料などは入っていません。</p>
+<svg class="moto-e" aria-hidden="true">{% for a in P|selectattr('町の絵')|map(attribute='絵')|unique %}{{ esym(a) }}{% endfor %}</svg>
+{% for L in [P|selectattr('町の絵')|list, P|rejectattr('町の絵')|list] %}{% if L %}<ul class="fuda10">{% for p in L|sort(attribute='名前')|sort(attribute='d0', reverse=true) %}<li><a href="../jigyou/{{ p.id }}.html">{% if p['町の絵'] %}<svg class="ec" aria-hidden="true"><use href="#e-{{ p['絵'] }}"/></svg>{% endif %}<span class="fd"><b>{{ p['名前'] }}</b><span>{% if man1(p.d0) %}{{ '{:,}'.format(man1(p.d0)) }}円{% elif p.d0 %}1円未満{% else %}額なし{% endif %}</span></span></a></li>{% endfor %}</ul>{% endif %}{% endfor %}{% endif %}
+{% set kyu = KYU.get((k['名前'], h['名前'])) %}{% if kyu %}<p><a href="../okane/{{ kyu }}.html">「職員の給料など」のお金の通り道を見る</a></p>{% endif %}
+<details class="tatami" id="suuji"><summary>くわしい数字（財源、目と事業の表）</summary>
+<h2>財源の内訳</h2>
+{% set r = [] %}{% for z in Z %}{% if h[z] %}{% set _ = r.append([None, z, h[z]]) %}{% endif %}{% endfor %}
+{% if r %}{{ x.bou(r, h['本年度'], h['名前'] ~ 'の額', '財源') }}{% else %}<p>本年度の額は 0 です。</p>{% endif %}
+<h2>この項の目</h2>
+<p>予算書の額で、職員の給料なども入っています。</p>
+<div class="hyou"><table class="su" id="mokus"><thead><tr><th>目</th><th>本年度</th><th>前年度</th><th>比較</th>{% for z in Z %}<th>{{ z }}</th>{% endfor %}</tr></thead><tbody>
+{% for m in h['目'] %}<tr><td><a href="../moku/{{ m.slug }}.html">{{ m['名前'] }}</a></td><td>{{ yen(m['本年度']) }}</td><td>{{ yen(m['前年度']) }}</td><td>{{ yen(m['比較'], True) }}</td>{% for z in Z %}<td>{{ yen(m[z]) }}</td>{% endfor %}</tr>
+{% endfor %}</tbody></table></div>
+<h2>事業の表</h2>
+{% set n = h['目']|map(attribute='事業')|map('length')|sum %}
+{% if n %}<p>事業シートの額です。職員人件費は入っていないので、上の予算書の額とは数え方が違います。</p>
+<div class="hyou t43"><table class="su" id="jigyou"><thead><tr><th>事業</th><th>{{ D8 }}</th><th>{{ C7 }}</th></tr></thead><tbody>
+{% for m in h['目'] %}{% for p in m['事業'] %}<tr><td><a href="../jigyou/{{ p.id }}.html">{{ p['名前'] }}</a> <small>{{ m['名前'] }}</small></td><td>{{ yen(p.d) }}</td><td>{{ yen(p.c) }}</td></tr>
+{% endfor %}{% endfor %}</tbody><tfoot><tr><th>計（{{ n }}事業）</th><td>{{ yen(h['目']|map(attribute='事業の計')|sum) }}</td><td>{{ yen(tasu(h['目']|map(attribute='事業の前年度計'))) }}</td></tr></tfoot></table></div>
+{% else %}<p>この項の事業シートはありません。</p>{% endif %}
+{{ x.nashi(h['目']|selectattr('sid')|list) }}</details>
+{{ x.kotoba(['款・項・目', '特定財源', '一般財源', '国庫支出金・県支出金', '地方債', 'その他（財源）', '事業シート', '市長査定額', '繰出金']) }}
+{% endblock %}

@@ -1,0 +1,21 @@
+{% extends 'base.html' %}{% import 'm.html' as x with context %}
+{% macro saki(t) %}{% for a, b in kugiri21(t) %}{% if b %}<a href="jigyou/{{ a }}.html">{{ a }}</a>{% else %}{{ a }}{% endif %}{% endfor %}{% endmacro %}
+{% block title %}前の年度のシートだけにある事業{% endblock %}
+{% block main %}
+<h1>前の年度のシートだけにある事業</h1>
+<p>{{ N21['年']|map(attribute='年度')|join('か') }}の事業シートがあって、{{ WA }}には同じ番号の事業シートが無い事業です。{% if N21['別の番号'] %}番号が別の事業のものになった事業も、入れています（{{ N21['別の番号']|join('、') }}）。{% endif %}シートがある、いちばん新しい年度に分けて並べています{% if N21['別の番号'] %}（{{ N21['別の番号']|join('、') }} は、番号が別の事業のものになる前の年度の所です）{% endif %}。どの事業も、{{ WA }}のシートはありません。</p>
+<p>額は、その年度の事業シートの市長査定額（当初予算）です。「移った先」は、市がシートに書いた字のままです。</p>
+{% for y in N21['年'] %}<section class="nen25" id="{{ y['印'] }}"><h2>{{ y['年度'] }}のシートがある事業（{{ y['だけ']|length }}）</h2>
+{% if not loop.first %}<p>{{ N21['年'][:loop.index0]|map(attribute='年度')|join('・') }}にも、{% set bt = y['だけ']|selectattr('別')|map(attribute='番号')|list %}{% if bt %}番号 {{ bt|join('、') }} のほかは、{% endif %}同じ番号のシートはありません。</p>
+{% endif %}<ul class="dake21">{% for d in y['だけ'] %}
+<li id="j{{ d['番号'] }}"><h3>{{ d['名前'] }}</h3><p class="ban">事業番号 {{ d['番号'] }}</p>
+<p>{{ y['年度'] }}の額：<b>{{ N21['から'] if d['額'] is none else yomu(d['額']) }}</b></p>
+<p>移った先：<span class="saki21">{% if d['移った先'] %}{{ saki(d['移った先']) }}{% else %}{{ N21['から'] }}{% endif %}</span></p>
+{% if d['別'] %}<p class="chu">番号 {{ d['番号'] }} は、{{ d['別']['年度'] }}から、別の事業「{{ d['別']['名前'] }}」の番号になっています。「移った先」は、{{ d['別']['年度'] }}の「(旧)」と書いてあるシートの字です。</p>
+{% endif %}<p>{{ x.genpon(d.url, d.p, y['年度'] ~ 'の事業シート') }}</p></li>{% endfor %}
+</ul>
+{% for k in y['旧'] %}<p class="chu">{{ y['年度'] }}には、番号 {{ k['番号'] }} のシートが2枚あります。紙の下に「(旧)」と書いてある「{{ k['名前'] }}」は、番号が{{ k['ある年度'] }}にもあるので、上の数に入れていません。{% for z in N21['年'] if z['だけ']|selectattr('別')|selectattr('番号', 'equalto', k['番号'])|list %}{{ z['年度'] }}の所に並べています。{% endfor %}</p>{% endfor %}
+<p>出典：高山市「<a href="{{ y['ページ'] }}" rel="noopener noreferrer" target="_blank">{{ y['年度'] }}予算編成過程の公開{{ x.soto() }}</a>」（{{ hi4(y['取った日']) }}に取りました）</p></section>
+{% endfor %}<p><a href="data.html#nendo21">このデータについて</a></p>
+{% endblock %}
+{% block ashi %}{{ N21['年']|map(attribute='年度')|join('と') }}の、一般会計の当初予算です。決算ではありません。{% endblock %}

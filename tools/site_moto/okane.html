@@ -1,0 +1,16 @@
+{% extends 'base.html' %}{% import 'm.html' as x with context %}
+{% block hidari41 %}<a class="hi41" href="../index.html#{{ z['絵の所'] }}">← {{ z['道'][1][1] }}</a>{% endblock %}
+{% block title %}{{ z['名前'] }}（{{ z['小さく'] }}）{% endblock %}
+{% block main %}
+{{ x.zue(z) }}
+{{ x.ai15(AI.okane(z, MZ(z)), false) }}{{ x.wataru23(watasu23(z['目'])) }}
+<details class="tatami" id="yomu" open><summary>説明を読む</summary><p class="nbun">{{ z['文'] }}</p><p><b>だれに払う</b>：{{ z['だれ'][0] }}</p>
+{% if z['種類'] == '職員' %}<p>引き算に使ったのは、予算書の項（{{ z['項']|join('、') }}）の額と、その項の事業シートの額の計です。財源も、同じ引き算で出しました。市の資料に、この額がそのまま書かれているわけではありません。</p>{% endif %}</details>
+<details class="tatami" id="suuji"><summary>くわしい数字（目ごとの表）</summary>
+{{ x.zuhyou(z) }}
+<h2>予算書の目ごとの額</h2>
+{% set kyu = z['種類'] == '職員' %}<div class="hyou"><table class="su" id="mokus"><thead><tr><th>目（押すと、くわしい表）</th><th>予算書の額</th>{% if kyu %}<th>事業シートの計</th><th>引いた額</th>{% endif %}</tr></thead><tbody>
+{% for m in z['目'] %}<tr><td><a href="../moku/{{ m.slug }}.html">{{ m['名前'] }}</a> <small>{{ m['項'] }}</small></td><td>{{ yen(m['本年度']) }}</td>{% if kyu %}<td>{{ yen(m['事業の計']) }}</td><td>{{ yen(m['本年度'] - m['事業の計']) }}</td>{% endif %}</tr>
+{% endfor %}</tbody><tfoot><tr><th>計</th><td>{{ yen(z['目']|map(attribute='本年度')|sum) }}</td>{% if kyu %}<td>{{ yen(z['目']|map(attribute='事業の計')|sum) }}</td><td>{{ yen(z['額']) }}</td>{% endif %}</tr></tfoot></table></div></details>
+{{ x.kotoba(['款・項・目', '一般財源', '特定財源', '事業シート', '予算書', '繰出金']) }}
+{% endblock %}

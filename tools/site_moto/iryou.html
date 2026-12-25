@@ -1,0 +1,16 @@
+{% extends 'base.html' %}{% import 'm.html' as x with context %}
+{% block title %}医療のお金は、どこに入っているか{% endblock %}
+{% block main %}
+<p class="michi"><a href="index.html">町の絵</a> ＞ <a href="kuwashiku.html">くわしく調べる</a> ＞ <a href="nani.html">やさしい説明の一覧</a></p>
+<h1>医療のお金は、どこに入っているか</h1>
+<p class="oshirase">このサイトが拾ったものです。市の分類ではありません。ほかにも医療に関わるお金があるかもしれません。</p>
+<p>医療のお金は、予算書の1か所にまとまっていません。民生費と衛生費に分かれています。</p>
+{% for g in IR['組'] %}<section class="iryou"><h2>{{ g['名前'] }}</h2><p class="ookii3">合わせて <b>{{ yomu(g['計（千円）']) }}</b></p>{% if loop.first %}<p>この中には、治療の費用だけでなく、医療保険の会計を動かすためのお金も入っています。</p>{% endif %}
+<ul class="ilist">{% for e in g['中身'] %}<li><span class="n"><a href="{{ e['行き先'] }}">{{ e['名前'] }}</a></span><span class="a">{{ yomu(e['額（千円）']) }}</span><span class="b"><i style="width:{{ '%.2f'|format(e['額（千円）'] / IRMX * 100) }}%"></i></span><p>{{ e['文'] }}</p></li>{% endfor %}</ul></section>
+{% endfor %}
+<p class="chu">棒の長さは、このページでいちばん大きい額を基準にしています。</p>
+{{ x.aichu() }}
+<h2>拾い方の決まり</h2><ul>{% for t in IR['決まり'] + IR['注'] %}<li>{{ t }}</li>{% endfor %}</ul>
+<h2>入れなかったもの</h2><ul>{% for t in IR['入れなかったもの'] %}<li>{{ t }}</li>{% endfor %}</ul>
+<details class="moto"><summary>もとの資料</summary>{% for g in IR['組'] %}{% for e in g['中身'] %}<h4>{{ e['名前'] }} {{ sen(e['額（千円）']) }}</h4>{{ x.konkyo(e['根拠']) }}{% endfor %}{% endfor %}</details>
+{% endblock %}

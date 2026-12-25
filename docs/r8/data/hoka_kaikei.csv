@@ -1,0 +1,9 @@
+﻿年度,会計の名前,会計,財布,額,収益的収入,収益的支出,資本的収入,資本的支出,議案番号,予算書,予算書のページ,事業の数,アドレスの印
+R8,介護保険,介護保険事業特別会計,特別会計,9973000,,,,,議第31号,https://www.city.takayama.lg.jp/_res/projects/default_project/_page_/001/023/213/r803_gi29-33gou.pdf,88,20,kaigo
+R8,国民健康保険,国民健康保険事業特別会計（事業勘定）,特別会計,8309000,,,,,議第29号,https://www.city.takayama.lg.jp/_res/projects/default_project/_page_/001/023/213/r803_gi29-33gou.pdf,22,10,kokuho
+R8,後期高齢者医療,後期高齢者医療事業特別会計,特別会計,2008000,,,,,議第33号,https://www.city.takayama.lg.jp/_res/projects/default_project/_page_/001/023/213/r803_gi29-33gou.pdf,138,4,kouki
+R8,市の診療所,国民健康保険事業特別会計（直営診療施設勘定）,特別会計,611400,,,,,議第29号,https://www.city.takayama.lg.jp/_res/projects/default_project/_page_/001/023/213/r803_gi29-33gou.pdf,48,5,shinryou
+R8,スキー場と駐車場,観光施設事業特別会計,特別会計,142900,,,,,議第32号,https://www.city.takayama.lg.jp/_res/projects/default_project/_page_/001/023/213/r803_gi29-33gou.pdf,116,1,kankou
+R8,魚や野菜の市場,地方卸売市場事業特別会計,特別会計,84300,,,,,議第30号,https://www.city.takayama.lg.jp/_res/projects/default_project/_page_/001/023/213/r803_gi29-33gou.pdf,70,1,ichiba
+R8,下水道,下水道事業会計,企業会計,5656400,3631000,3619000,680000,2037400,議第35号,https://www.city.takayama.lg.jp/_res/projects/default_project/_page_/001/023/213/r803_gi34-35gou.pdf,70,5,gesuidou
+R8,水道,水道事業会計,企業会計,3347200,2062900,2106400,327100,1240800,議第34号,https://www.city.takayama.lg.jp/_res/projects/default_project/_page_/001/023/213/r803_gi34-35gou.pdf,31,6,suidou

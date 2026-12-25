@@ -1,0 +1,43 @@
+{% import 'm.html' as x with context %}{% import 't23.html' as t with context %}<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+{% if KO %}
+<link rel="canonical" href="{{ KO }}{{ MICHI }}">
+{% else %}
+<meta name="robots" content="noindex,nofollow">
+{% endif %}
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="data:,">
+<title>高山市のお金を1万円にすると？｜予算ナビ＠高山市{{ SHI }}</title>
+<link rel="stylesheet" href="../moto/iro.css">
+<link rel="stylesheet" href="../moto/ai15.css">
+<link rel="stylesheet" href="../moto/machi.css">
+<script>document.documentElement.className='js'</script>
+<script src="../moto/settei.js"></script>
+</head>
+<body>
+<section class="top">
+<header class="in"><p class="na"><b>予算ナビ＠高山市{{ SHI }}</b><span>高山市の公式のサイトではありません。個人が作っています。</span></p>
+<nav class="saifu" id="saifu" aria-label="財布の切りかえ">{% for b, n, k, u in SAIFU %}<a data-b="{{ b }}" href="{{ u }}"{% if loop.first %} class="ima" aria-current="page"{% endif %}><b>{{ n }}</b> <small>{{ k }}</small></a>{% endfor %}</nav>
+<div class="ue"><button id="bk" class="bk" type="button" hidden>← 町へ戻る</button>
+<nav class="kiri" id="kiri" aria-label="絵の切りかえ"><a id="kt" class="ima" aria-current="page" href="index.html">何に使う？</a><a id="kd" href="#dokokara">どこから来た？</a></nav></div>
+<div class="at"><h1 id="hd" tabindex="-1">高山市のお金を<br>1万円にすると？</h1><p id="hp"><span>気になる建物を押してみてください。</span><span class="hiroi46"><a href="kensaku.html">名前でさがす</a>こともできます。</span><a class="bk sagasu46" href="kensaku.html"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="7"/><path d="M15.2 15.2L21.5 21.5"/></svg>事業を名前でさがす</a></p></div></header>
+<svg id="town" role="group" aria-label="町の絵。建物を押すと、中に入ります"></svg>
+<div class="in nojs"><p>絵を動かすには、ブラウザのスクリプトが要ります。建物ごとの額は、次のとおりです。</p><ul>{% for t in MC['建物'] %}<li data-id="{{ t.id }}"><a href="kan/{{ t.kan }}.html">{{ t.n }}</a> {{ '{:,}'.format(t.y) }}円{{ x.ai15(AIT[t.id], true, SHITSU_TATE, '-' ~ t.id) }}</li>{% endfor %}</ul><h2 id="dokokara">{{ MC.doko.hd }}</h2><ul>{% for g in MC.doko.g %}<li>{{ g.n }} {{ '{:,}'.format(g.y) }}円<ul>{% for e in g.e %}<li><a href="{{ e.u[0][1] }}">{{ e.n }}</a> {{ '{:,}'.format(e.y) }}円</li>{% endfor %}</ul></li>{% endfor %}</ul><h2 id="tokubetsu">{{ MC.toku.hd|join('') }}</h2><p>{{ BETSU }}</p><p>{{ HOKA26 }}</p><p>{{ MC.toku.cn }}　本当の額は {{ MC.toku.cr }}</p><ul>{% for k in MC.toku.tate %}<li><a href="{{ k.u }}">{{ k.n }}</a>（{{ k.f }}） {{ '{:,}'.format(k.y) }}円（本当の額は {{ k.r }}）</li>{% endfor %}</ul><h2 id="kigyou">{{ MC.kigyou.hd|join('') }}</h2><p>{{ BETSUK }}</p><p>{{ HOKA26 }}</p><p>{{ MC.kigyou.cn }}　本当の額は {{ MC.kigyou.cr }}</p><ul>{% for k in MC.kigyou.tate %}<li><a href="{{ k.u }}">{{ k.n }}</a>（{{ k.f }}） {{ '{:,}'.format(k.y) }}円（本当の額は {{ k.r }}）</li>{% endfor %}</ul></div>
+</section>
+<section class="card" id="card" aria-live="polite"><div class="in">
+<div id="ca"><h2>607億円を1万円にすると</h2>{{ x.honto(total, False) }}<p class="say">高山市の{{ WA }}の一般会計（当初予算）を、1万円に置きかえました。</p><p class="migi"><a class="okii" href="kensaku.html">事業を名前でさがす</a></p></div>
+<div id="ci"><h3>絵にない分</h3><p class="soe">町に建物が無いお金です</p><ul class="nashi">{% for a, y, r, k in MC['ない'] %}<li><a href="kan/{{ k }}.html"><span>{{ a }}</span><span>{{ y }}円<small>{{ r }}</small></span></a></li>{% endfor %}</ul></div>
+</div></section>
+<footer><div class="in"><p id="f0" hidden>{{ SHI2 }}{{ WA }}の特別会計（当初予算{{ oku(T23['財布の計']) }}）を1万円に置きかえた額です。決算ではありません。もとの額は、予算書の総額です。1円より下をまるめています。</p><p id="f2" hidden>{{ SHI2 }}{{ WA }}の企業会計（当初予算{{ oku(K24['財布の計']) }}）を1万円に置きかえた額です。決算ではありません。もとの額は、予算書の「毎年の運営」と「施設を作る・借りたお金を返す」の、2つの支出を足した額です。1円より下をまるめています。</p><p id="f1">{{ SHI2 }}{{ WA }}の一般会計（当初予算{{ oku(total) }}）を1万円に置きかえた額です。建物と看板の額は予算書、絵の額は市の事業シートがもとです。ほかの会計へ渡すお金の絵の額は、予算書がもとです。「どこから来た？」の額は、予算書の歳入の額と、市の財源充当表がもとです。「職員の給料など」は、予算書の額から事業シートの額を引いた分です。3円に届かない看板では「そのほか」に入れています。1円より下をまるめているので、足した数が1円ほど合わないことがあります。</p><p>短い文は、AI が市の資料や国の法律をもとに書いたものです。配分の良し悪しは判定しません。　<a href="data.html">このデータについて</a>　<a href="../ai.html">AI で読む方へ</a>{% if TOI47 %}　{{ x.toi47(TOIN47) }}{% endif %}</p></div></footer>
+<div class="nami" aria-hidden="true"></div>
+<nav class="modo41" id="modo41" data-machi aria-label="戻る" hidden><button type="button" class="hi41" id="hi41" hidden>↑ 絵にもどる</button><a class="mi41" id="mi41" href="index.html">町の絵</a></nav>
+<script src="../moto/modoru41.js"></script>
+<script type="application/json" id="dt">{{ MCJ }}</script>
+<script src="../moto/ai15.js"></script>
+<script src="../moto/machi_e.js"></script>
+<script src="../moto/machi.js"></script>
+</body>
+</html>

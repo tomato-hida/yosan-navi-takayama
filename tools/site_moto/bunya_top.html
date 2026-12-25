@@ -1,0 +1,13 @@
+{% extends 'base.html' %}{% import 'm.html' as x with context %}
+{% block title %}市の計画の分野から見る{% endblock %}
+{% block main %}
+<h1>市の計画の分野から見る</h1>
+<p class="oshirase">高山市が総合計画で付けた分野です。このサイトが分けたものではありません。</p>
+<p>事業シートの「政策分野」と「施策分野」の欄です。名前を押すと、事業が見られます。</p>
+{% for g in W.BU %}<section><h2>{% if g['番号'] %}{{ g['番号'] }} {% endif %}<a href="{{ g.slug }}.html">{{ g['名前'] or '分野の書かれていない事業' }}</a></h2>
+<p>{{ g['事業']|length }}事業　{{ yen(g['計']) }}</p>
+{% if g['名前'] %}<ul class="bunya">{% for s in g['施策'] %}<li><a href="{{ g.slug }}.html#{{ s.id }}">{% if s['番号'] %}（{{ s['番号'] }}）{% endif %}{{ s['名前'] or '施策分野の名前なし' }}</a> <span class="chu">{{ s['事業']|length }}事業　{{ yomu(s['計']) }}</span></li>{% endfor %}</ul>{% endif %}</section>
+{% endfor %}
+<p class="chu">額は、事業シートの{{ D8 }}の計です。職員人件費は入っていません。ほかの会計への繰出金などは、事業シートが無いので入っていません。</p>
+{{ x.kotoba(['事業シート', '市長査定額', '繰出金']) }}
+{% endblock %}

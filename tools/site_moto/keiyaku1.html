@@ -1,0 +1,39 @@
+{% extends 'base.html' %}{% import 'm.html' as x with context %}
+{% block title %}{{ k['契約の名前'] }}{% endblock %}
+{% block main %}
+<p class="michi"><a href="../index.html">町の絵</a> ＞ <a href="../kuwashiku.html">くわしく調べる</a> ＞ <a href="../keiyaku.html">大きな契約</a> ＞ {{ k['契約の名前'] }}</p>
+<h1>{{ k['契約の名前'] }}</h1>
+<h2>額</h2>
+<p class="kgaku">{% if k['変更の額'] %}<span class="hajime">はじめ {{ yomu_en(k['はじめの額']) }}</span> → いま <b>{{ yomu_en(k['いまの額']) }}</b>{% else %}<b>{{ yomu_en(k['いまの額']) }}</b>{% endif %}</p>
+<p class="chu">{% if k['変更の額'] %}はじめ {{ en(k['はじめの額']) }}、いま {{ en(k['いまの額']) }}。違いは {{ '＋' if k['変更の額'] > 0 else '−' }}{{ en(k['変更の額']|abs) }}。{% else %}{{ en(k['いまの額']) }}。{% endif %}議案書の「{{ k['額の名前'] }}」です。</p>
+<h2>相手</h2>
+{% if k['グループ'] %}<p>{% if k['共同企業体の名前'] %}{{ k['共同企業体の名前'] }}（いくつかの会社が組んだものです）{% else %}{{ k['グループ'] }}{% endif %}</p>{% endif %}
+{% if k['会社'] %}<div class="hyou"><table id="kaisha"><thead><tr><th>会社</th>{% if k['グループ'] %}<th>役割</th>{% endif %}<th>所在地</th><th>市内に事業所があるか</th></tr></thead><tbody>{% for c in k['会社'] %}<tr><td>{{ c['名前'] }}</td>{% if k['グループ'] %}<td>{{ c['役割'] }}</td>{% endif %}<td>{{ c['所在地'] }}</td><td>{{ c['組'] }}<br><small>決め方：{{ c['組の決め方'] }}</small></td></tr>{% endfor %}</tbody></table></div>
+{% if k['グループ'] %}<p class="chu">会社ごとの額や割合は、議案書と資料に書かれていません。</p>{% endif %}{{ x.kumibun() }}{% else %}<p>分かりません。{{ k['相手の注'] }}</p>{% endif %}
+<h2>契約のしかたと、入札</h2>
+<dl>{% if k['契約の方法'] %}<dt>契約の方法</dt><dd>{{ k['契約の方法'] }} <small>（{{ k['契約の方法の出典'] }}）</small></dd>{% else %}<dt>契約の方法</dt><dd>議案書に書かれていません。</dd>{% endif %}
+{% set n = k['入札'] %}{% if n %}<dt>入札などに参加した数</dt><dd>{{ n['数'] }} <small>（{{ n['出典'] }}）</small></dd>{% if n['ほかの応募者'] %}<dt>ほかの応募者</dt><dd>{{ n['ほかの応募者']|join('、') }}</dd>{% endif %}{% if n['差'] %}<dt>入札の額の差</dt><dd>{{ n['差'] }}</dd>{% endif %}{% if n['予定価格'] %}<dt>予定価格</dt><dd>{{ n['予定価格'] }}</dd>{% endif %}{% if n['落札率'] %}<dt>予定価格に対する落札額の割合</dt><dd>{{ n['落札率'] }}</dd>{% endif %}{% else %}<dt>入札などに参加した数</dt><dd>議案書と会議録では、見つかりませんでした。</dd>{% endif %}
+{% if k['工期'] %}<dt>工期・納期</dt><dd>{{ k['工期']['字'] }} <small>（{{ k['工期']['出典'] }}）</small></dd>{% endif %}{% if k['取得の時期'] %}<dt>取得の時期</dt><dd>{{ k['取得の時期'] }} <small>（議案書）</small></dd>{% endif %}
+{% if k['入札・見積結果'] %}<dt>市の入札・見積結果</dt><dd><a href="{{ k['入札・見積結果']['url'] }}" rel="noopener noreferrer" target="_blank">契約番号 {{ k['入札・見積結果']['契約番号'] }}</a></dd>{% endif %}</dl>
+<h2>議決と、額の移り変わり</h2>
+{% set wk = k['議案']|selectattr('変更の理由')|list %}
+<div class="hyou"><table id="gian"><thead><tr><th>議決日</th><th>議案</th><th>額</th><th>結果</th>{% if wk %}<th>変更の理由</th>{% endif %}<th>原本</th></tr></thead><tbody>
+{% if not k['はじめの議決'] %}<tr><td>令和5年5月より前</td><td>はじめの契約（議案書は見ていません）</td><td>{{ en(k['はじめの額']) }}</td><td></td>{% if wk %}<td></td>{% endif %}<td></td></tr>{% endif %}
+{% for h in k['議案'] %}<tr><td>{{ h['議決日の字'] }}</td><td>{{ h['議案番号'] }}　{{ h['件名'] }}<br><small>{{ h['会期'] }}</small></td><td>{% if h['取得の時期の変更'] %}{{ en(h['額']) }}（同じ）<br>取得の時期：{{ h['取得の時期の変更']|join(' → ') }}{% elif h['種類'] == '変更' %}{{ en(h['前の額']) }} → {{ en(h['額']) }}{% else %}{{ en(h['額']) }}{% endif %}</td><td>{{ h['結果'] }}{% if h['附帯決議'] is defined %}<br>附帯決議があります{% endif %}</td>{% if wk %}<td>{% for r in h['変更の理由'] or [] %}<p class="setsubun">{{ r }}</p>{% endfor %}</td>{% endif %}<td>{% for g in h['原本'] %}{{ x.genpon(g.url, g.p, g['名前']) }}{{ '　' if not loop.last }}{% endfor %}{% if h['附帯決議'] is defined %}　{{ x.genpon(h['附帯決議'], 1, '附帯決議') }}{% endif %}</td></tr>
+{% endfor %}</tbody></table></div>
+{% for t in k['注'] if '会社ごとの額や割合' not in t %}<p class="oshirase">{{ t }}</p>{% endfor %}
+<h2>議会で問われたこと</h2>
+{% for h in k['議案'] %}<section class="toi"><h3>{{ h['議案番号'] }}　{{ h['会期'] }}</h3>
+{% if h['問い'] %}<p>{{ h['委員会'] }}の質疑：{{ x.toi(h) }}</p>{% if h['問い']['まとめて審査した議案'] %}<p class="chu">{{ h['問い']['まとめて審査した議案']|join('、') }}と、まとめて審査しました。問いは、ほかの議案の分も入っています。</p>{% endif %}
+{% if ari %}{% if h['問い']['見出し']|length > 6 %}<ol class="toi">{% for q in h['問い']['見出し'][:5] %}<li>{{ q }}</li>{% endfor %}</ol><details><summary>残りの{{ h['問い']['見出し']|length - 5 }}の問い</summary><ol class="toi" start="6">{% for q in h['問い']['見出し'][5:] %}<li>{{ q }}</li>{% endfor %}</ol></details>{% else %}<ol class="toi">{% for q in h['問い']['見出し'] %}<li>{{ q }}</li>{% endfor %}</ol>{% endif %}<p class="chu">問いの字は、みらい議会＠高山市の画面に出ているものと同じです。会議録の字そのままではありません。</p>{% endif %}
+{% elif h['ぎかいだより'] is defined %}{% if ari %}<p>{{ h['ぎかいだより']['名前'] }}に載っている質疑です。</p><ul class="toi">{% for q in h['ぎかいだより']['問い'] %}<li>「{{ q }}」</li>{% endfor %}</ul>{% endif %}<p><a class="gen" href="{{ h['ぎかいだより'].url }}" rel="noopener noreferrer" target="_blank">{{ h['ぎかいだより']['名前'] }}</a></p><p>この議案には、{{ h['委員会'] }}の附帯決議があります。{{ x.genpon(h['附帯決議'], 1, '附帯決議') }}</p>
+{% else %}<p>{{ x.toi(h) }}。</p>{% endif %}
+{% if h['みらい議会'] %}<p><a href="{{ h['みらい議会'] }}" rel="noopener noreferrer" target="_blank">みらい議会＠高山市で、{{ h['議案番号'] }}を見る</a></p>{% endif %}</section>
+{% endfor %}
+{% if k['いっしょに載っている契約'] %}<h2>議案の資料に、いっしょに載っている契約</h2>
+<p>この契約に関わる、別の契約です。上の額には入っていません。</p>
+<div class="hyou"><table id="issho"><thead><tr><th>契約</th><th>額</th><th>相手</th><th>市内に事業所があるか</th></tr></thead><tbody>{% for c in k['いっしょに載っている契約'] %}<tr><td>{{ c['名前'] }}</td><td>{{ en(c['額']) }}</td><td>{{ c['相手'] }}</td><td>{{ c['組'] }}</td></tr>{% endfor %}</tbody></table></div>{% endif %}
+<h2>予算の事業</h2>
+{% set J = k['事業']|selectattr('確かさ', 'equalto', '確か')|list %}{% if J %}<ul>{% for j in J %}<li><a href="../jigyou/{{ j['事業番号'] }}.html">{{ j['事業名'] }}</a></li>{% endfor %}</ul><p class="chu">{{ WA }}の事業のページです。契約の額と、その年度の予算の額は違います。何年かに分けて払う契約があります。</p>{% else %}<p>どの事業の予算かは、確かめられていません。</p>{% endif %}
+{% endblock %}
+{% block ashi %}議会で議決した契約の額で、予算や決算の額ではありません。{% endblock %}

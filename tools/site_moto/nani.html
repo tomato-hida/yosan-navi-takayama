@@ -1,0 +1,13 @@
+{% extends 'base.html' %}{% import 'm.html' as x with context %}
+{% block title %}やさしい説明の一覧{% endblock %}
+{% block main %}
+<h1>やさしい説明の一覧</h1>
+<p>市の事業を、ふつうの言葉で説明します。いまは{{ SE|length }}の事業だけです。{{ W.P|length }}ある事業のうち、額の大きいものと、観光のものから始めています。</p>
+<p>「1万円とすると」は、一般会計607億円を1万円とすると、その事業が何円になるかです。職員の人件費は入っていません。</p>
+{{ x.aichu() }}
+<p><a class="ire2" href="iryou.html">医療のお金は、どこに入っているか</a></p>
+{% for k in W.KS %}{% set L = NANI[k['番号']] %}{% if L %}<section class="nkan" id="k{{ k['番号'] }}"><h2>{{ k['名前'] }}</h2>
+{% for p in L %}<details class="nh"><summary><span class="n">{{ SE[p.id]['題'] }}</span> <span class="a">{{ yomu(p.d) }}</span></summary>{{ x.nanino(SE[p.id], p.id, 'h3') }}<p><a class="ire" href="jigyou/{{ p.id }}.html">この事業の数字を見る</a></p></details>
+{% endfor %}</section>{% endif %}{% endfor %}
+<p class="chu">額は、{{ WA }}の事業シートの市長査定額です。款ごとに、額の大きい順に並べています。</p>
+{% endblock %}

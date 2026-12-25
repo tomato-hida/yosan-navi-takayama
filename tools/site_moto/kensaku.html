@@ -1,0 +1,25 @@
+{% extends 'base.html' %}{% import 'm.html' as x with context %}
+{% block title %}事業をさがす{% endblock %}
+{% block main %}
+<h1>事業をさがす</h1>
+<form class="saga" method="get"><label for="q">ことば（空白で区切ると、全部入っているものを出します）</label><div><input id="q" name="q" type="search" placeholder="例：道の駅、除雪、給食"><button>さがす</button></div></form>
+<p class="chu">さがす所：事業名、目の名前、担当課、財源の名前、市の計画の分野の名前{% if ari %}、事業シートの文章{% endif %}。同じ意味の別のことばは、さがしません。見つからないときは、<a href="bunya/index.html">市の計画の分野</a>からも見られます。保険などの別の財布（特別会計）と、水道と下水道の財布（企業会計）の事業も、「別の財布」と書いた札で出ます。</p>
+<div id="kekka" aria-live="polite"></div>
+{# スクリプトが動かないときは、開いたまま（表が見える） #}<details id="zenbu" open><summary>全部の事業を見る（{{ W.P|length }}）</summary><script>document.getElementById('zenbu').open=false</script><p>款・項・目・番号の順です。</p>
+<div class="hyou"><table class="su"><thead><tr><th>事業</th><th>目</th><th>担当課</th><th>{{ D8 }}</th></tr></thead><tbody>
+{% for p in W.P %}<tr><td><a href="jigyou/{{ p.id }}.html">{{ p['名前'] }}</a> <small>{{ p.id }}</small></td><td><a href="moku/{{ p['目'].slug }}.html">{{ p['目']['名前'] }}</a></td><td>{{ p['担当課'] }}</td><td>{{ yen(p.d) }}</td></tr>
+{% endfor %}</tbody></table></div>
+{{ x.kotoba(['款・項・目', '事業シート', '市長査定額']) }}
+</details>
+<details id="zenbu23" open><summary>別の財布（特別会計）の事業を見る（{{ T23['事業']|length }}）</summary><script>document.getElementById('zenbu23').open=false</script><p>{{ BETSUJ }}</p>
+<div class="hyou"><table class="su"><thead><tr><th>事業</th><th>会計</th><th>担当課</th><th>{{ D8 }}</th></tr></thead><tbody>
+{% for p in T23['事業'] %}<tr><td><a href="tokubetsu/{{ p.id }}.html">{{ p['名前'] }}</a> <small>{{ p['番号'] }}</small></td><td><a href="kaikei/{{ p['会計']['slug'] }}.html">{{ p['会計']['名前'] }}</a></td><td>{{ p['担当課'] }}</td><td>{{ yen(p.d) }}</td></tr>
+{% endfor %}</tbody></table></div>
+</details>
+<details id="zenbu24" open><summary>水道と下水道の財布（企業会計）の事業を見る（{{ K24['事業']|length }}）</summary><script>document.getElementById('zenbu24').open=false</script><p>{{ BETSUJ }}</p>
+<div class="hyou"><table class="su"><thead><tr><th>事業</th><th>会計</th><th>担当課</th><th>{{ D8 }}</th></tr></thead><tbody>
+{% for p in K24['事業'] %}<tr><td><a href="kigyou/{{ p.id }}.html">{{ p['名前'] }}</a> <small>{{ p['番号'] }}</small></td><td><a href="kaikei/{{ p['会計']['slug'] }}.html">{{ p['会計']['名前'] }}</a></td><td>{{ p['担当課'] }}</td><td>{{ yen(p.d) }}</td></tr>
+{% endfor %}</tbody></table></div>
+</details>
+{% endblock %}
+{% block script %}<script src="moto/data.js"></script>{% endblock %}

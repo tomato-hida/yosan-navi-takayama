@@ -1,0 +1,29 @@
+{% extends 'base.html' %}{% import 'm.html' as x with context %}
+{% block title %}選んで足す{% endblock %}
+{% block main %}
+<h1>選んで足す</h1>
+<p class="erisetsu">ことばでさがして、足したい事業の「含める」を押してください。選んだものの合計が出ます。</p>
+<form class="saga erisetsu" method="get"><label for="q">ことば（空白で区切ると、全部入っているものを出します）</label><div><input id="q" name="q" type="search" placeholder="例：道の駅、除雪、給食"><button>さがす</button></div></form>
+<div class="tasu" id="tasu">
+<section id="eranda"><h2 class="erisetsu" tabindex="-1">選んだもの</h2>
+<div id="erabu"><p>この画面の計算には、ブラウザのスクリプトを使います。スクリプトを使わないときは、<a href="data.html">事業ごとの額のCSV</a>から足せます。</p></div>
+<div id="ai17" hidden>{# 選んでいる間だけ、app.js が「選んだもの」の中へ出す。文も app.js が入れる #}{{ x.ai15('', true, SHITSU_ERABU, '', 'この組み合わせを、自分の AI に聞く') }}</div></section>
+<section id="sagashita" hidden><h2 tabindex="-1" id="nanken"></h2>{{ x.setsu() }}<div id="fudas"></div></section>
+</div>
+<p class="yomi17" id="yomi" role="status"></p>
+{# たたむ所。スクリプトが動かないときは、開いたまま（中身が読める） #}<div id="tatamu">
+<details id="hyou17" hidden><summary>選んだ事業の表（全体との割合、前の年度の額、財源の内訳）</summary><div></div></details>
+<details open><summary>款ごとの事業の計と比べる</summary>
+<p>どれも事業シートの額です。選んだ事業も、もとの款の計の中に入っています。</p>
+{% set r = [] %}{% for k in W.KS %}{% if k['事業の計'] %}{% set _ = r.append(['kan/' ~ k['番号'] ~ '.html', k['名前'], k['事業の計']]) %}{% endif %}{% endfor %}
+<div id="kanbetsu">{{ x.bou(r, SHEET, W.P|length ~ '事業の計（' ~ D8 ~ '） ' ~ sen(SHEET), '款') }}</div>
+<p class="chu">事業シートの額なので、職員人件費は入っていません。予算書の額（町の絵の建物や、款のページの額）とは違います。</p>
+</details>
+<details open><summary>事業シートの無いお金も選ぶ</summary>
+{{ x.nashi(W.NA, '', true) }}
+</details>
+{{ x.kotoba(['事業シート', '市長査定額', '款・項・目', '国庫支出金・県支出金', 'その他（財源）', '一般財源', '繰出金']) }}
+</div><script>document.querySelectorAll('#tatamu>details').forEach(function(d){d.open=false})</script>
+<button type="button" id="mini" hidden></button>
+{% endblock %}
+{% block script %}<script src="moto/data.js"></script>{% endblock %}

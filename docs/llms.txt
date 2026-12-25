@@ -1,0 +1,117 @@
+# 予算ナビ＠高山市：AI で読む方へ
+
+予算ナビ＠高山市は、岐阜県高山市の令和8年度の当初予算を、市が公開している資料から取り出して、調べられるようにしたサイトです。このページは、AI がこのサイトを読むときに、まちがえやすい所を先に書いたものです。
+
+## このサイトについて
+
+- 高山市の公式のサイトではありません。
+- 個人が運営しています。政党が運営するものではありません。
+- 配分の良し悪しは、評価していません。
+- 数字と字は、市の PDF から道具で取り出しました。原本は、高山市の公開資料です。
+- 事業シートのある事業の、全部の一覧は、1つのファイルにあります：[jigyou-ichiran.md](https://tomato-hida.github.io/yosan-navi-takayama/jigyou-ichiran.md)
+- 同じ文の、人が読むページと、文字だけのファイル：[ai.html](https://tomato-hida.github.io/yosan-navi-takayama/ai.html)、[llms.txt](https://tomato-hida.github.io/yosan-navi-takayama/llms.txt)
+- まちがいの知らせ先：[誤りの報告・お問い合わせ](https://docs.google.com/forms/d/e/1FAIpQLSdvSNYJOoOjN9Foii-kVbao8jtbPhud2IxwcU7HiydCmO8_lw/viewform)
+
+## 入っているもの
+
+- 令和8年度の当初予算。年度が始まる前に決めた予算です。
+- 一般会計（画面の名前は「市の財布」）：歳出の総額 60,700,000千円。事業シートは306事業。
+- 特別会計（「保険などの別の財布」）：6つの会計と勘定の歳出の計 21,128,600千円。事業シートは41枚。
+- 企業会計（「水道と下水道の財布」）：2つの会計の支出の計 9,003,600千円。事業シートは11枚。支出には、その年にお金が出ていかない減価償却費なども入っています。
+- 令和7年度と令和6年度は、事業ごとの額だけです。一般会計の事業のページの「年度ごとの額」に、それぞれの年度の事業シートの市長査定額を並べています。特別会計と企業会計の事業の、前の年度の額は、令和8年度の事業シートに書かれている額です。ほかに、令和8年度の予算書に印刷された前の年度の額が、データの「前年度」の列にあります。
+- 議会で議決した大きな契約。額は、契約の全部の額です。その年度の予算の額ではありません。
+- 議会の質疑と議案は、みらい議会＠高山市へのリンクです。予算ナビと同じ人が作っているサイトで、市や市議会の公式のサイトではありません。
+
+## 入っていないもの
+
+- 決算書。事業シートに印刷された、前の年度までの最終予算と決算の額だけは、データの jigyou_kingaku と hoka_jigyou_kingaku にあります。
+- 補正予算。令和8年度の途中で変わった額は、入っていません。
+- 事業ごとの職員の人件費。事業シートの額は、職員人件費を除いたものです。
+- 事業ごとの支払先の一覧。「だれに払う？」は、市の資料をもとにした短い説明で、一覧ではありません。
+
+## 読みまちがえやすい所
+
+- **1万円は、財布ごとに別のものです。** 画面の「1万円のうち◯円」は、その財布の計を1万円に置きかえた額です。もとの額が違うので、財布をまたいで足したり、くらべたりできません。1円より下は四捨五入でまるめています。もとの額が0円ではなく、まるめると0円になるものは「1円未満」と書いています。
+- **予算書の額と、事業シートの額は違います。** 予算書の額には、職員の給料なども入っています。一般会計の総額は 60,700,000千円、306事業の事業シートの計は 46,595,756千円 です。
+- **会計の間で動くお金は、足すと二重になります。** 全部の会計の計 90,832,200千円 のうち 4,883,436千円 は、払う側と受ける側の両方の会計に入っています（払う側の予算書の額で数えています）。受ける側の額が違うものや、受ける側だけにあるものもあります。1つずつの額は、データの kaikei_no_aida にあります。
+- **事業シートの額には、段階があります。** 要求額、財務部査定額、市長査定額などです。画面で大きく出している事業の額と、事業の一覧の額は、市長査定額です。要求額と査定額は、事業のページの「どう決まった？」に並べています。データの jigyou_kingaku と hoka_jigyou_kingaku には、全部の段階と、財源などの内訳の行が入っています。
+- **財源充当表の額は、歳出の額の一部です。** どの収入を、どの歳出に充てるかを書いた額で、歳出の額とは別のお金ではありません（データの juutou）。
+- **当初予算と決算は、くらべる条件が違います。** 当初予算は、年度が始まる前に決めた額で、年度の途中の補正予算は入っていません。決算は、実際に使った額です。
+- **委員会の問いの数は、款の区切りの全部の数です。** 1つの事業についての問いの数ではありません。
+- **「書かれていません」と「－」は、0円ではありません。** 資料に額が書かれていないという意味です。データでは、CSV は空、JSON は null です。空の欄には、ほかのわけのものもあり、わけは「このデータについて」の列の説明にあります。資料に 0 と書かれているものは 0 です。
+- **「シートに内訳が無い分」は、引き算で出した額です。** 事業の額から、事業シートの内訳の額の計を引いたものです。市の資料に、この名前の行はありません。
+- **町の絵の「職員の給料など」も、引き算で出した額です。** 予算書の額から、事業シートの額を引いたものです。市の資料に、この額がそのまま書かれているわけではありません。
+- **やさしい説明の文は、市の文ではありません。** 26の事業の説明と、町の絵の短い文は、市の資料や国の法律をもとに AI が下書きしたものです。市が書いた文章は、データの bunshou にあります。
+- **事業番号は、会計が違うと同じ番号があります。** 会計（勘定があるものは、勘定まで）と組で使うと、1つに決まります。
+- **図の帯の名前には、予算ナビが付けた呼び方があります。** どれが市の資料の字かは、データの zu の「もと」の列にあります。
+
+## ページの並び
+
+| ページ | アドレスの形 | 例 | 数 |
+|---|---|---|---|
+| 町の絵（入口） | `https://tomato-hida.github.io/yosan-navi-takayama/r8/index.html` | [index.html](https://tomato-hida.github.io/yosan-navi-takayama/r8/index.html) | 1 |
+| 事業（一般会計） | `https://tomato-hida.github.io/yosan-navi-takayama/r8/jigyou/<事業番号>.html` | [jigyou/74300.html](https://tomato-hida.github.io/yosan-navi-takayama/r8/jigyou/74300.html) | 306 |
+| 事業（特別会計） | `https://tomato-hida.github.io/yosan-navi-takayama/r8/tokubetsu/<会計の印>-<事業番号>.html` | [tokubetsu/kaigo-21100.html](https://tomato-hida.github.io/yosan-navi-takayama/r8/tokubetsu/kaigo-21100.html) | 41 |
+| 事業（企業会計） | `https://tomato-hida.github.io/yosan-navi-takayama/r8/kigyou/<会計の印>-<事業番号>.html` | [kigyou/gesuidou-11100.html](https://tomato-hida.github.io/yosan-navi-takayama/r8/kigyou/gesuidou-11100.html) | 11 |
+| 款（一般会計の歳出） | `https://tomato-hida.github.io/yosan-navi-takayama/r8/kan/<款>.html` | [kan/7.html](https://tomato-hida.github.io/yosan-navi-takayama/r8/kan/7.html) | 12 |
+| 項 | `https://tomato-hida.github.io/yosan-navi-takayama/r8/kou/<款>-<項>.html` | [kou/7-4.html](https://tomato-hida.github.io/yosan-navi-takayama/r8/kou/7-4.html) | 44 |
+| 目 | `https://tomato-hida.github.io/yosan-navi-takayama/r8/moku/<款>-<項>-<目>.html` | [moku/7-4-2.html](https://tomato-hida.github.io/yosan-navi-takayama/r8/moku/7-4-2.html) | 128 |
+| 会計（特別会計・企業会計） | `https://tomato-hida.github.io/yosan-navi-takayama/r8/kaikei/<会計の印>.html` | [kaikei/kaigo.html](https://tomato-hida.github.io/yosan-navi-takayama/r8/kaikei/kaigo.html) | 8 |
+| 財源の一覧 | `https://tomato-hida.github.io/yosan-navi-takayama/r8/zaigen/index.html` | [zaigen/index.html](https://tomato-hida.github.io/yosan-navi-takayama/r8/zaigen/index.html) | 1 |
+| 財源（一般会計の歳入の目） | `https://tomato-hida.github.io/yosan-navi-takayama/r8/zaigen/<款>-<項>-<目>.html` | [zaigen/11-1-1.html](https://tomato-hida.github.io/yosan-navi-takayama/r8/zaigen/11-1-1.html) | 128 |
+| 大きな契約の一覧 | `https://tomato-hida.github.io/yosan-navi-takayama/r8/keiyaku.html` | [keiyaku.html](https://tomato-hida.github.io/yosan-navi-takayama/r8/keiyaku.html) | 1 |
+| 大きな契約 | `https://tomato-hida.github.io/yosan-navi-takayama/r8/keiyaku/<契約の印>.html` | [keiyaku/gomi-shori.html](https://tomato-hida.github.io/yosan-navi-takayama/r8/keiyaku/gomi-shori.html) | 47 |
+| 事業をさがす | `https://tomato-hida.github.io/yosan-navi-takayama/r8/kensaku.html?q=<ことば>` | [kensaku.html](https://tomato-hida.github.io/yosan-navi-takayama/r8/kensaku.html) | 1 |
+| このデータについて | `https://tomato-hida.github.io/yosan-navi-takayama/r8/data.html` | [data.html](https://tomato-hida.github.io/yosan-navi-takayama/r8/data.html) | 1 |
+
+「事業をさがす」は、ブラウザのスクリプトで動きます。番号の無い項や目は、アドレスのその所が n です。会計の印は、次のとおりです。
+
+| 会計（予算書の名前） | 画面の名前 | 財布 | 額 | ページ |
+|---|---|---|---|---|
+| 介護保険事業特別会計 | 介護保険 | 特別会計 | 9,973,000千円 | [kaikei/kaigo.html](https://tomato-hida.github.io/yosan-navi-takayama/r8/kaikei/kaigo.html) |
+| 国民健康保険事業特別会計（事業勘定） | 国民健康保険 | 特別会計 | 8,309,000千円 | [kaikei/kokuho.html](https://tomato-hida.github.io/yosan-navi-takayama/r8/kaikei/kokuho.html) |
+| 後期高齢者医療事業特別会計 | 後期高齢者医療 | 特別会計 | 2,008,000千円 | [kaikei/kouki.html](https://tomato-hida.github.io/yosan-navi-takayama/r8/kaikei/kouki.html) |
+| 国民健康保険事業特別会計（直営診療施設勘定） | 市の診療所 | 特別会計 | 611,400千円 | [kaikei/shinryou.html](https://tomato-hida.github.io/yosan-navi-takayama/r8/kaikei/shinryou.html) |
+| 観光施設事業特別会計 | スキー場と駐車場 | 特別会計 | 142,900千円 | [kaikei/kankou.html](https://tomato-hida.github.io/yosan-navi-takayama/r8/kaikei/kankou.html) |
+| 地方卸売市場事業特別会計 | 魚や野菜の市場 | 特別会計 | 84,300千円 | [kaikei/ichiba.html](https://tomato-hida.github.io/yosan-navi-takayama/r8/kaikei/ichiba.html) |
+| 下水道事業会計 | 下水道 | 企業会計 | 5,656,400千円 | [kaikei/gesuidou.html](https://tomato-hida.github.io/yosan-navi-takayama/r8/kaikei/gesuidou.html) |
+| 水道事業会計 | 水道 | 企業会計 | 3,347,200千円 | [kaikei/suidou.html](https://tomato-hida.github.io/yosan-navi-takayama/r8/kaikei/suidou.html) |
+
+## データの一覧
+
+CSV と JSON は、中身が同じです。文字は UTF-8 です。列の説明は、[このデータについて](https://tomato-hida.github.io/yosan-navi-takayama/r8/data.html)にあります。
+
+| CSV | JSON | 中身 | 行の数 | 額の単位 |
+|---|---|---|---|---|
+| [jigyou.csv](https://tomato-hida.github.io/yosan-navi-takayama/r8/data/jigyou.csv) | [jigyou.json](https://tomato-hida.github.io/yosan-navi-takayama/r8/data/jigyou.json) | 事業シートの306事業。1行＝1事業。額は jigyou_kingaku にある | 306 | 額は無い |
+| [jigyou_kingaku.csv](https://tomato-hida.github.io/yosan-navi-takayama/r8/data/jigyou_kingaku.csv) | [jigyou_kingaku.json](https://tomato-hida.github.io/yosan-navi-takayama/r8/data/jigyou_kingaku.json) | 事業シートの金額。1行＝事業×行×額の年度×段階。額の段階が「増減（市のシートに印刷された数）」のものは、市のシートの増減の欄の数 | 15,300 | 千円 |
+| [shiryou.csv](https://tomato-hida.github.io/yosan-navi-takayama/r8/data/shiryou.csv) | [shiryou.json](https://tomato-hida.github.io/yosan-navi-takayama/r8/data/shiryou.json) | 予算資料の事業の額。1行＝1つのまとまり（いくつかの事業で1つのものも、1回だけ） | 282 | 千円 |
+| [moku.csv](https://tomato-hida.github.io/yosan-navi-takayama/r8/data/moku.csv) | [moku.json](https://tomato-hida.github.io/yosan-navi-takayama/r8/data/moku.json) | 予算書の歳出。1行＝1目 | 128 | 千円 |
+| [setsu.csv](https://tomato-hida.github.io/yosan-navi-takayama/r8/data/setsu.csv) | [setsu.json](https://tomato-hida.github.io/yosan-navi-takayama/r8/data/setsu.json) | 予算書の歳出の節。1行＝目×節 | 970 | 千円 |
+| [sainyuu.csv](https://tomato-hida.github.io/yosan-navi-takayama/r8/data/sainyuu.csv) | [sainyuu.json](https://tomato-hida.github.io/yosan-navi-takayama/r8/data/sainyuu.json) | 予算書の歳入。1行＝1目 | 128 | 千円 |
+| [juutou.csv](https://tomato-hida.github.io/yosan-navi-takayama/r8/data/juutou.csv) | [juutou.json](https://tomato-hida.github.io/yosan-navi-takayama/r8/data/juutou.json) | 財源充当表。1行＝歳出の目×充てた歳入1つ | 602 | 千円 |
+| [shukuhakuzei.csv](https://tomato-hida.github.io/yosan-navi-takayama/r8/data/shukuhakuzei.csv) | [shukuhakuzei.json](https://tomato-hida.github.io/yosan-navi-takayama/r8/data/shukuhakuzei.json) | 市の宿泊税の表。1行＝1つの充当先 | 13 | 千円 |
+| [keiyaku.csv](https://tomato-hida.github.io/yosan-navi-takayama/r8/data/keiyaku.csv) | [keiyaku.json](https://tomato-hida.github.io/yosan-navi-takayama/r8/data/keiyaku.json) | 議会で議決した大きな契約。1行＝1つの議案。額は円 | 60 | 円 |
+| [setsumei.csv](https://tomato-hida.github.io/yosan-navi-takayama/r8/data/setsumei.csv) | [setsumei.json](https://tomato-hida.github.io/yosan-navi-takayama/r8/data/setsumei.json) | 予算書の「説明」の行。1行＝説明の1行 | 2,801 | 千円 |
+| [bunshou.csv](https://tomato-hida.github.io/yosan-navi-takayama/r8/data/bunshou.csv) | [bunshou.json](https://tomato-hida.github.io/yosan-navi-takayama/r8/data/bunshou.json) | 事業シートの文章。1行＝事業×欄 | 3,729 | 額は無い |
+| [hoka_kaikei.csv](https://tomato-hida.github.io/yosan-navi-takayama/r8/data/hoka_kaikei.csv) | [hoka_kaikei.json](https://tomato-hida.github.io/yosan-navi-takayama/r8/data/hoka_kaikei.json) | 別の財布の会計と勘定。1行＝1つの会計 | 8 | 千円 |
+| [hoka_jigyou.csv](https://tomato-hida.github.io/yosan-navi-takayama/r8/data/hoka_jigyou.csv) | [hoka_jigyou.json](https://tomato-hida.github.io/yosan-navi-takayama/r8/data/hoka_jigyou.json) | 別の財布の事業シート（特別会計41、企業会計11）。1行＝1枚のシート。額は hoka_jigyou_kingaku にある | 52 | 額は無い |
+| [hoka_jigyou_kingaku.csv](https://tomato-hida.github.io/yosan-navi-takayama/r8/data/hoka_jigyou_kingaku.csv) | [hoka_jigyou_kingaku.json](https://tomato-hida.github.io/yosan-navi-takayama/r8/data/hoka_jigyou_kingaku.json) | 別の財布の事業シートの金額。1行＝事業×行×額の年度×段階 | 2,600 | 千円 |
+| [hoka_moku.csv](https://tomato-hida.github.io/yosan-navi-takayama/r8/data/hoka_moku.csv) | [hoka_moku.json](https://tomato-hida.github.io/yosan-navi-takayama/r8/data/hoka_moku.json) | 特別会計の予算書の歳出。1行＝1目 | 76 | 千円 |
+| [hoka_sainyuu.csv](https://tomato-hida.github.io/yosan-navi-takayama/r8/data/hoka_sainyuu.csv) | [hoka_sainyuu.json](https://tomato-hida.github.io/yosan-navi-takayama/r8/data/hoka_sainyuu.json) | 特別会計の予算書の歳入。1行＝1目 | 80 | 千円 |
+| [kigyou_moku.csv](https://tomato-hida.github.io/yosan-navi-takayama/r8/data/kigyou_moku.csv) | [kigyou_moku.json](https://tomato-hida.github.io/yosan-navi-takayama/r8/data/kigyou_moku.json) | 水道と下水道の予算書の明細。1行＝1目 | 51 | 千円 |
+| [kaikei_no_aida.csv](https://tomato-hida.github.io/yosan-navi-takayama/r8/data/kaikei_no_aida.csv) | [kaikei_no_aida.json](https://tomato-hida.github.io/yosan-navi-takayama/r8/data/kaikei_no_aida.json) | 会計の間で動くお金。1行＝払う会計×受ける会計×名目 | 15 | 千円 |
+| [zu.csv](https://tomato-hida.github.io/yosan-navi-takayama/r8/data/zu.csv) | [zu.json](https://tomato-hida.github.io/yosan-navi-takayama/r8/data/zu.json) | 事業のページの図の帯（354の事業）。1行＝帯1本 | 1,824 | 千円 |
+
+## 数を人に伝えるとき
+
+同じ事業でも、年度、財布（会計）、どの資料の額か（予算書か、事業シートか）で、額が変わります。事業シートの額は、段階でも変わります。これらが数と一緒に書いてあると、読む人が確かめられます。
+
+額のもとは、市の資料です。確かめるときのもとも、このサイトではなく、市の資料です。事業のページとデータには、もとの PDF の場所とページがあります。おもな資料は、次のとおりです。
+
+- [高山市「令和8年度予算編成過程の公開」のページ（事業シートと、予算の資料）](https://www.city.takayama.lg.jp/shisei/1000060/1021690/1022971.html)
+- [一般会計予算書（附・予算説明書。議第28号）](https://www.city.takayama.lg.jp/_res/projects/default_project/_page_/001/023/213/r803_gi28gou.pdf)
+- [一般会計予算財源充当表（議第28号の附属その2）](https://www.city.takayama.lg.jp/_res/projects/default_project/_page_/001/023/213/r803_gi28gou_huzoku2.pdf)
+- [予算資料（議第28号の附属）](https://www.city.takayama.lg.jp/_res/projects/default_project/_page_/001/023/213/r803_gi28gou_huzoku1.pdf)
+- [議第29~33号 令和8年度高山市特別会計予算](https://www.city.takayama.lg.jp/_res/projects/default_project/_page_/001/023/213/r803_gi29-33gou.pdf)
+- [議第34~35号 令和8年度高山市企業会計予算](https://www.city.takayama.lg.jp/_res/projects/default_project/_page_/001/023/213/r803_gi34-35gou.pdf)
