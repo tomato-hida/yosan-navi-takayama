@@ -393,7 +393,8 @@ def kakidasu(ari, ko=''):
         (top / 'ai.html').write_text(env.get_template('ai.html').render(R=f'{ko}{NEN}/', MT='moto/', AIU=ko + 'ai.html', MICHI='ai.html', NAKAMI=ai40.html(t40, SS['お問い合わせ'] and str(m40.toi47(ai40.TOIN)), SS['ソースコード'] and str(m40.gh49(ai40.SRCN)))), encoding='utf-8')
     (top / 'index.html').write_text(env.get_template('iriguchi.html').render(saishin=saishin, NANI40=ai40.NANI(d40), KOU40=''.join(ai40.KOUSHIKI)), encoding='utf-8')
     if ko:
-        L_ = sorted(f.relative_to(top).as_posix() for f in top.rglob('*.html')); (top / 'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + ''.join(f"<url><loc>{ko}{'' if x == 'index.html' else x}</loc></url>\n" for x in L_) + '</urlset>\n', encoding='utf-8', newline='\n')
+        SONO = sorted((Path(__file__).parent / 'sonomama').iterdir()); [shutil.copyfile(f, top / f.name) for f in SONO]  # 直下にそのまま置くもの（Google の確認のファイル）。公開の形のときだけ。ページに数えない
+        L_ = sorted(f.relative_to(top).as_posix() for f in top.rglob('*.html') if f not in [top / x.name for x in SONO]); (top / 'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + ''.join(f"<url><loc>{ko}{'' if x == 'index.html' else x}</loc></url>\n" for x in L_) + '</urlset>\n', encoding='utf-8', newline='\n')
     print(top.name, NEN, 'ページ', n, '＋入口1')
 if __name__ == '__main__':
     SS = json.load(open(Path(__file__).parent / 'site_settei.json', encoding='utf-8')); assert SS['公開'] in ('はい', 'いいえ') and re.fullmatch(r'https://\S+/', SS['住所']) and all(re.fullmatch(r'(https://\S+)?', SS[x]) for x in ('お問い合わせ', 'ソースコード')); KO = SS['住所'] if '--koukai' in sys.argv or SS['公開'] == 'はい' else ''
