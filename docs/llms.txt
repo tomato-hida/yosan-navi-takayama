@@ -7,6 +7,7 @@
 - 高山市の公式のサイトではありません。
 - 個人が運営しています。政党が運営するものではありません。
 - 配分の良し悪しは、評価していません。
+- 公式のサイトは、このサイトとは別にあります：[高山市の公式サイト](https://www.city.takayama.lg.jp/)
 - 数字と字は、市の PDF から道具で取り出しました。原本は、高山市の公開資料です。
 - 事業シートのある事業の、全部の一覧は、1つのファイルにあります：[jigyou-ichiran.md](https://tomato-hida.github.io/yosan-navi-takayama/jigyou-ichiran.md)
 - 同じ文の、人が読むページと、文字だけのファイル：[ai.html](https://tomato-hida.github.io/yosan-navi-takayama/ai.html)、[llms.txt](https://tomato-hida.github.io/yosan-navi-takayama/llms.txt)

@@ -23,7 +23,7 @@
 {% block main %}{% endblock %}
 </main>
 <footer><p>{% block ashi %}{{ WA }}・一般会計の当初予算です。決算ではありません。{% endblock %}原本は高山市の公開資料です。この画面は、配分の良し悪しを判定しません。</p>
-<nav class="mikata" aria-labelledby="mikata"><h2 id="mikata">ほかの見方</h2><a href="{{ R }}kuwashiku.html">くわしく調べる</a><a href="{{ R }}nani.html">やさしい説明の一覧</a><a href="{{ R }}kensaku.html">事業をさがす</a><a href="{{ R }}keiyaku.html">大きな契約</a><a href="{{ R }}bunya/index.html">市の計画の分野から見る</a><a href="{{ R }}zaigen/index.html">財源から見る</a><a href="{{ R }}erabu.html">選んで足す<span id="kazu"></span></a><a href="{{ R }}data.html">このデータについて</a><a href="{{ AIU }}">AI で読む方へ</a>{% if TOI47 %}{{ x47.toi47(TOIN47) }}{% endif %}{{ x47.gh49(SRCN49) }}</nav></footer>
+<nav class="mikata" aria-labelledby="mikata"><h2 id="mikata">ほかの見方</h2><a href="{{ R }}kuwashiku.html">くわしく調べる</a><a href="{{ R }}nani.html">やさしい説明の一覧</a><a href="{{ R }}kensaku.html">事業をさがす</a><a href="{{ R }}keiyaku.html">大きな契約</a><a href="{{ R }}bunya/index.html">市の計画の分野から見る</a><a href="{{ R }}zaigen/index.html">財源から見る</a><a href="{{ R }}erabu.html">選んで足す<span id="kazu"></span></a><a href="{{ R }}data.html">このデータについて</a><a href="{{ AIU }}">AI で読む方へ</a>{% if TOI47 %}{{ x47.toi47(TOIN47) }}{% endif %}{{ x47.gh49(SRCN49) }}{{ x47.shi63() }}</nav></footer>
 <div class="nami" aria-hidden="true"></div>
 <nav class="modo41" id="modo41" aria-label="戻る">{% block hidari41 %}<a class="hi41" hidden>← 戻る</a>{% endblock %}<a class="mi41" href="{{ self.modoru() }}">{% block migi41 %}町の絵{% endblock %}</a></nav>
 <script src="{{ MT }}modoru41.js"></script>
