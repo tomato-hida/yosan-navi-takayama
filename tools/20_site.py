@@ -272,12 +272,12 @@ def machi(o, W, man, SAKI, GK):
     if nai: print('額が0円か書かれていない事業で、「そのほか」の一覧に入れられないもの', nai)
     return {'建物': TA, 'ない': [[NO[x['款']], man(x['額（千円）']), yomu(x['額（千円）']), next(n for n, k in KU.items() if k['名前'] == x['款'])] for x in sorted(o['絵にない款'], key=lambda x: -x['額（千円）'])]}
 
-def ogp51(top, ko, L, na, nashi):
-    """リンクを貼ったときの箱。公開の形の全部のページの head に、説明と絵の行を足す。題は title、住所は canonical をそのまま使う。na：事業のページ → 事業の名前。nashi：お金の通り道の図が無い（額の欄が空か、0円の）事業のページ"""
-    kihon = f'高山市の{WA}の予算を、1万円の町の絵からたどれるサイトです。個人が作った非公式のものです。'; ME = '<link rel="icon" href="data:,">\n'
+def ogp51(top, ko, L, na, nashi, sheet):
+    """リンクを貼ったときの箱。公開の形の全部のページの head に、説明と絵の行を足す。題は title、住所は canonical をそのまま使う。na：事業のページ → 事業の名前。nashi：お金の通り道の図が無い（額の欄が空か、0円の）事業のページ。sheet：予算書から出した数も字も無い、別の財布の事業のページ"""
+    kihon = f'高山市の{WA}の当初予算を、1万円の町の絵からたどれるサイトです。個人が作った非公式のものです。'; ME = '<link rel="icon" href="data:,">\n'
     for x in L:
         s = (top / x).read_text(encoding='utf-8'); [t] = re.findall('<title>(.+?)</title>', s); [u] = re.findall('<link rel="canonical" href="(.+?)">', s); assert s.count(ME) == 1, x
-        d = html.escape(f'{na[x]}（{WA} 高山市）' + ('。市の事業シートに書かれている、事業の目的や内容を見られます。' if x in nashi else 'の予算。どこから来たお金で、何に使うかを、市の事業シートと予算書から見られます。') if x in na else kihon); t = html.escape(html.unescape(t))
+        d = html.escape(f'{na[x]}（{WA} 高山市）' + ('。市の事業シートに書かれている、事業の目的や内容を見られます。' if x in nashi else 'の予算。どこから来たお金で、何に使うかを、' + ('市の資料' if x in sheet else '市の事業シートと予算書') + 'から見られます。') if x in na else kihon); t = html.escape(html.unescape(t))
         T = [('name="description"', d), ('property="og:type"', 'website'), ('property="og:site_name"', '予算ナビ＠高山市'), ('property="og:locale"', 'ja_JP'), ('property="og:title"', t), ('property="og:description"', d), ('property="og:url"', u), ('property="og:image"', ko + 'ogp.png'), ('property="og:image:width"', '1200'), ('property="og:image:height"', '630'), ('property="og:image:alt"', '町の絵。雪の山のふもとに、市役所や学校などの建物と、硬貨の山がならぶ。字は「予算ナビ＠高山市」「高山市の予算を、1万円の町の絵からたどる」「個人が作った非公式のサイトです」。'), ('name="twitter:card"', 'summary_large_image')]
         (top / x).write_text(s.replace(ME, ME + ''.join(f'<meta {k} content="{v}">\n' for k, v in T)), encoding='utf-8')
 def kakidasu(ari, ko=''):
@@ -393,7 +393,7 @@ def kakidasu(ari, ko=''):
     HK = [r for r in F['hoka_kaikei'][1]] if ari else []; BA = {**{('', p['id']): ('一般会計', '一般会計', p['id'], p['名前'], p['d'], f"{NEN}/jigyou/{p['id']}.html") for p in W['P']}, **{(s, p['id']): (s, p['会計']['会計名'], p['生']['事業番号'], p['名前'], p['d'], f"{NEN}/{d}/{p['id']}.html") for s, d, T in (('特別会計', 'tokubetsu', T23), ('企業会計', 'kigyou', K24)) for p in T['事業']}}
     dai = lambda L: max(L, key=lambda p: p['d'] or 0); g1 = max((m for m in W['M'] if 'n' not in m['k']), key=lambda m: m['本年度'] or 0); f_ = lambda x: W['url'][ST['ファイル'][x]]
     d40 = {'NEN': NEN, 'WA': WA, '前の年度': [y['年度'] for y in N21['年']] if N21 else [], '会計': HK, '計': {'一般会計': G1['total'], '特別会計': T23['財布の計'], '企業会計': K24['財布の計'], '事業シート': G1['SHEET'], '全部': T23['計'], '二重': T23['二重']}, 'F': F, '事業': list(BA.values()),
-           '数': {'jigyou': len(W['P']), 'hoka': {'特別会計': len(T23['事業']), '企業会計': len(K24['事業'])}, '説明文': len(SE), 'ページ': {d.name: len(list(d.glob('*.html'))) for d in out.iterdir() if d.is_dir()}},
+           '数': {'jigyou': len(W['P']), 'hoka': {'特別会計': len(T23['事業']), '企業会計': len(K24['事業'])}, '説明文': len(SE), '税の説明': sum(m['k'][0] == '1' for m in W['I']), 'ページ': {d.name: len(list(d.glob('*.html'))) for d in out.iterdir() if d.is_dir()}},
            '例': {'jigyou': f"jigyou/{dai(W['P'])['id']}.html", 'tokubetsu': f"tokubetsu/{dai(T23['事業'])['id']}.html", 'kigyou': f"kigyou/{dai(K24['事業'])['id']}.html", 'kan': f"kan/{g1['k'][0]}.html", 'kou': f"kou/{'-'.join(g1['k'][:2])}.html", 'moku': f"moku/{g1['slug']}.html", 'kaikei': f"kaikei/{T23['会計'][0]['slug']}.html", 'zaigen': f"zaigen/{max(W['I'], key=lambda m: m['本年度'] or 0)['slug']}.html", 'keiyaku': f"keiyaku/{KEI[0]['id']}.html"},
            'お問い合わせ': SS['お問い合わせ'], 'ソースコード': SS['ソースコード'], '資料': [(f'高山市「{WA}予算編成過程の公開」のページ（事業シートと、予算の資料）', ST['原本のページ']['BASE']), *((f"{f_(x)['リンクの字']}", f_(x)['URL']) for x in ('予算書', '財源充当表', '予算資料')), *((T['原本'][0], T['原本'][1]) for T in (T23, K24))]}
     if ari:
@@ -403,7 +403,8 @@ def kakidasu(ari, ko=''):
     if ko:
         SONO = sorted((Path(__file__).parent / 'sonomama').iterdir()); [shutil.copyfile(f, top / f.name) for f in SONO]  # 直下にそのまま置くもの（Google の確認のファイルと、リンクを貼ったときの絵）。公開の形のときだけ。ページに数えない
         L_ = sorted(f.relative_to(top).as_posix() for f in top.rglob('*.html') if f not in [top / x.name for x in SONO]); (top / 'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + ''.join(f"<url><loc>{ko}{'' if x == 'index.html' else x}</loc></url>\n" for x in L_) + '</urlset>\n', encoding='utf-8', newline='\n')
-        ogp51(top, ko, L_, {b[5]: b[3] for b in BA.values()}, {f"{NEN}/{d}/{p['id']}.html" for d, X in (('jigyou', W['P']), ('tokubetsu', T23['事業']), ('kigyou', K24['事業'])) for p in X if not p['図']})
+        ogp51(top, ko, L_, {b[5]: b[3] for b in BA.values()}, {f"{NEN}/{d}/{p['id']}.html" for d, X in (('jigyou', W['P']), ('tokubetsu', T23['事業']), ('kigyou', K24['事業'])) for p in X if not p['図']},
+              {f"{NEN}/{d}/{p['id']}.html" for d, X in (('tokubetsu', T23['事業']), ('kigyou', K24['事業'])) for p in X if p['図'] and not p.get('まとめ') and not yosan38(p['id'], p['生'], p['d'])})
     print(top.name, NEN, 'ページ', n, '＋入口1')
 if __name__ == '__main__':
     SS = json.load(open(Path(__file__).parent / 'site_settei.json', encoding='utf-8')); assert SS['公開'] in ('はい', 'いいえ') and re.fullmatch(r'https://\S+/', SS['住所']) and all(re.fullmatch(r'(https://\S+)?', SS[x]) for x in ('お問い合わせ', 'ソースコード')); KO = SS['住所'] if '--koukai' in sys.argv or SS['公開'] == 'はい' else ''
