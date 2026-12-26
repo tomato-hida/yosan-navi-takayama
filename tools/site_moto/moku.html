@@ -8,7 +8,7 @@
 {% if z %}<p class="ban">{{ m['番号の字'] }}</p>
 {% endif %}<p>前年度は {{ yen(m['前年度']) }}、比較は {{ yen(m['比較'], True) }}。{{ x.genpon(YS, m.p[0], '予算書') }}</p>
 {% if m['注'] %}<p class="oshirase">{{ m['注'] }}</p>{% endif %}
-{% if z %}<details class="tatami" id="yomu" open><summary>説明を読む</summary><p class="nbun">{{ z['文'] }}</p><p><b>だれに払う</b>：{{ z['だれ'][0] }}</p></details>
+{% if z %}<details class="tatami" id="yomu" open><summary>説明を読む</summary><p class="nbun">{{ z['文'] }}</p><p><b>だれに払う</b>：{{ z['だれ'][0] }}</p>{{ x.aichu(true) }}</details>
 <details class="tatami" id="suuji"><summary>くわしい数字</summary>{{ x.zuhyou(z) }}{% endif %}
 <h2>財源の内訳</h2>
 {% if m['本年度'] %}

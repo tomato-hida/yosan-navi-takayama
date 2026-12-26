@@ -34,7 +34,7 @@
 {% macro genpon(url, p, t) %}<a class="gen" href="{{ url }}#page={{ p }}" rel="noopener noreferrer" target="_blank">{{ t }}（{{ p }}ページ）</a>{% endmacro %}
 {% macro setsumei(kind, na) %}{% for h, t in setsu_(kind, na) %}<p class="setsubun">{% if h %}<b>{{ h }}</b>：{% endif %}{{ t }}</p>{% endfor %}{% endmacro %}
 {% macro kaisha(L) %}<ul class="kaisha">{% for c in L %}<li>{{ c['役割'] }}　{{ c['名前'] }} <span class="kumi">{{ c['組'] }}</span></li>{% endfor %}</ul>{% endmacro %}
-{% macro kumibun() %}<p class="chu kumibun">市内に事業所がある会社は、本店が市外でも、高山市に法人市民税を納めます。会社ごとの納税額は公開されていないので、税がいくら入ったかは分かりません。</p>{% endmacro %}
+{% macro kumibun() %}<p class="chu kumibun">市内に事業所がある会社は、本店が市外でも、高山市に法人市民税を納めます。会社ごとの納税額は公開されていないので、税がいくら入ったかは分かりません。</p>{{ aichu58('この説明') }}{% endmacro %}
 {% macro toi(h) %}{% if h['問い'] %}{{ h['問い']['数'] }}{% if h['問い']['まとめて審査した議案'] %}（{{ h['問い']['まとめて審査した議案']|length + 1 }}つの議案をまとめて）{% endif %}{% elif h['ぎかいだより'] is defined %}ぎかいだよりに載っているもの {{ h['ぎかいだより']['数'] }}{% elif h['委員会'] %}まだ数えたものがありません{% else %}委員会の審査はなく、本会議だけで議決しました{% endif %}{% endmacro %}
 {% macro konkyo(L) %}{# もとの資料：資料の名前とページ。字は、市の文章を入れる版だけ #}<ul class="konkyo">{% for k in L %}<li>{% if k['資料'] == '法令' %}{{ jou(k) }}{% elif k['url'] %}{{ genpon(k['url'], k['ページ'], k['資料']) }}{% else %}{{ k['資料'] }}{% endif %}{% if ari and k['資料'] != '法令' %}<span class="ji">「{{ k['字'] }}」</span>{% endif %}</li>{% endfor %}</ul>{% endmacro %}
 {% macro jou(k) %}{# 国の法律：名前と条、版、条文の字。法律の字は、どちらの出し方でも載せる #}<a class="gen" href="{{ k['url'] }}" rel="noopener noreferrer" target="_blank">{{ k['法令'] }}　{{ k['条'] }}{{ soto() }}</a> <small>{{ hi4(k['施行の日']) }}施行の版。e-Gov法令検索から{{ hi4(k['取った日']) }}に取りました。</small><span class="jou">「{{ k['字'] }}」</span>{% endmacro %}
@@ -49,7 +49,8 @@
 </div>{% endmacro %}
 {% macro toi47(ji) %}{# お問い合わせのフォームへのリンク。住所は site_settei.json の「お問い合わせ」。空なら、字だけ #}{% if TOI47 %}<a class="toi47" href="{{ TOI47 }}" rel="noopener noreferrer" target="_blank">{{ ji }}{{ soto() }}</a>{% else %}{{ ji }}{% endif %}{% endmacro %}
 {% macro gh49(ji) %}{# ソースコードのリポジトリへのリンク。住所は site_settei.json の「ソースコード」。空なら、何も出さない。形はお問い合わせのリンクと同じ #}{% if SRC49 %}<a class="toi47" href="{{ SRC49 }}" rel="noopener noreferrer" target="_blank">{{ ji }}{{ soto() }}</a>{% endif %}{% endmacro %}
-{% macro aichu() %}<p class="chu aichu">説明は、市の資料や国の法律をもとに AI が下書きし、機械と別の AI で確かめたものです。まちがいを見つけたら{{ toi47('教えてください') }}。</p>{% endmacro %}
+{% macro aichu(ore=false) %}{# ore：「下書き」を途中で折らない #}<p class="chu aichu">説明は、市の資料や国の法律をもとに AI が{% if ore %}<span>下書き</span>{% else %}下書き{% endif %}し、機械と別の AI で確かめたものです。まちがいを見つけたら{{ toi47('教えてください') }}。</p>{% endmacro %}
+{% macro aichu58(ji='説明') %}{# 款・財源・お金の種類の短い説明（setsumei.json）と、契約の会社と税の説明に付ける印。機械と別の AI の確かめのことは書かない（全部には、していないため）#}<p class="chu aichu">{{ ji }}は、AI が<span>下書き</span>したものです。まちがいを見つけたら{{ toi47('教えてください') }}。</p>{% endmacro %}
 {% macro honto(v, s=True) %}{# 本当の額。1万円の額のすぐ下に、小さく置く #}<p class="honto{{ ' ookii' if s }}">本当の額は <span>{{ yomu(v) }}</span>{% if s %} <small class="sen10">{{ sen(v) }}</small>{% endif %}</p>{% endmacro %}
 {% macro maru(n) %}{% if n %}{{ '{:,}'.format(n) }}<small>円</small>{% else %}<span class="miman">1円未満</span>{% endif %}{% endmacro %}
 {% macro michi2(L) %}{# 場所の道しるべ：[絵, 名前, 行き先]。最後は、いまいる所 #}<nav class="shirube" aria-label="いまいる所"><ol>{% for e, n, u in L %}<li>{% if u %}<a href="{{ u }}">{% else %}<span aria-current="page">{% endif %}{% if e == 'kanban' %}<svg class="ec" viewBox="0 0 44 36" aria-hidden="true"><path d="M9 18V36M35 18V36" class="ashi"/><rect y="4" width="44" height="18" rx="4" class="ita"/></svg>{% else %}{{ ec(e) }}{% endif %}<b>{{ n }}</b>{% if u %}</a>{% else %}</span>{% endif %}</li>{% endfor %}</ol></nav>{% endmacro %}

@@ -46,13 +46,15 @@ SOFTWARE. #}
 <p>一般会計{{ oku(total) }}を1万円とすると、何に何円使うかの表です。予算書の額で、職員の給料なども入っています。</p>
 {% set r = W.KS|sort(attribute='本年度', reverse=true) %}{% set mx = r[0]['本年度'] %}<ul class="man">{% for k in r %}<li><span class="n"><a href="kan/{{ k['番号'] }}.html">{{ k['名前'] }}</a></span><span class="a"><b>{{ '{:,}'.format(man1(k['本年度'])) }}</b>円</span><span class="b"><i style="width:{{ '%.2f'|format(k['本年度'] / mx * 100) }}%"></i></span><span class="t">{{ x.setsumei('使い道', k['名前']) }}{% if k['番号'] == KANKOU['款番号'] %}<span class="uchi1">うち観光費 <b>{{ man1(KANKOU['本年度']) }}</b>円</span>{% endif %}</span></li>{% endfor %}</ul>
 {% set go = r|map(attribute='本年度')|map('man1f')|sum %}<p class="chu">{% if go == 10000 %}全部足すと、ちょうど1万円です。{% else %}1円より下をまるめたので、全部足すと{{ '{:,}'.format(go) }}円になります。{% endif %}「観光費」は、商工費の中の1つの項です。観光施設の会計へ渡すお金は、別の項なので入っていません。</p>
+{{ x.aichu58('款の短い説明') }}
 <p><a class="ire" href="nani.html">やさしい説明の一覧</a>　<a class="ire2" href="iryou.html">医療のお金は、どこに入っているか</a></p></section>
 <h2 id="nagare">入るお金と、使うお金の流れ</h2>
 <p>左が収入、真ん中がお金の種類、右が使い道（款）です。<span class="pc">四角にカーソルを乗せると説明が、押すと内訳が出ます。</span><span class="sp">四角を押すと、説明と内訳が出ます。</span></p>
 <div class="nagare">
 <div class="e">{{ zu(NG['広'], 'hiroi') }}{{ zu(NG['狭'], 'semai') }}
 <ul class="hanrei">{% for n in NG['中'] %}<li><i class="iro s{{ loop.index0 }}"></i>{{ n['名前'] }}{{ ['（使い道が決まっていないお金）', '（使い道を決めて、国や県が出すお金）', '（市が借りるお金）', '（使用料、基金からの繰入金など）'][loop.index0] }}</li>{% endfor %}</ul>
-<p class="chu">収入からお金の種類への流れは、市の財源充当表の額です。推計は使っていません。</p></div>
+<p class="chu">収入からお金の種類への流れは、市の財源充当表の額です。推計は使っていません。</p>
+{{ x.aichu58('四角の説明') }}</div>
 <div class="uchis" id="uchis" aria-live="polite">
 <section class="uchi" id="u-zenbu"><h3>金額の大きい事業</h3><p class="chu">図の四角を押すと、ここに内訳が出ます。</p>{{ jigyou(DAI[:10]) }}</section>
 {% for g in NG['右'] %}<section class="uchi" id="u-{{ g.id }}"><p class="modoru"><a href="#nagare" class="zenbu">全部を見る</a></p><p class="chu">使い道（款）</p><h3>{{ g['名前'] }}</h3><p class="ookii2">{{ yen(g['本年度']) }}</p><div class="setsu" id="d-{{ g.id }}">{{ x.setsumei('使い道', g['名前']) }}</div>{{ mae(g) }}
@@ -79,7 +81,8 @@ SOFTWARE. #}
 {% endfor %}</tbody><tfoot><tr><th>計</th><td>{{ yen(total) }}</td><td></td><td></td><td>{{ yen(sa, True) }}</td>{% for n in NG['中'] %}<td>{{ yen(n['本年度']) }}</td>{% endfor %}</tr></tfoot></table></div>
 {% endfor %}
 <h3>お金の種類</h3><div class="hyou"><table id="hyou-shurui"><thead><tr><th>種類</th><th>本年度</th><th class="setsuran">説明</th></tr></thead><tbody>{% for n in NG['中'] %}<tr><td>{{ n['名前'] }}</td><td>{{ yen(n['本年度']) }}</td><td class="setsuran">{{ x.setsumei('お金の種類', n['名前']) }}</td></tr>{% endfor %}</tbody></table></div>
-<p class="chu">図では、額の小さい款をまとめています。この表では、まとめていません。予算書の額で、職員の給料なども入っています。お金の種類の「－」は、もとの資料（予算書の総括の表）の欄が空のものか、その欄が無いものです。</p></details>
+<p class="chu">図では、額の小さい款をまとめています。この表では、まとめていません。予算書の額で、職員の給料なども入っています。お金の種類の「－」は、もとの資料（予算書の総括の表）の欄が空のものか、その欄が無いものです。</p>
+{{ x.aichu58('使い道の款、お金の種類と、' ~ AI58|join('、') ~ 'の説明') }}</details>
 <section id="ookina"><h2>大きな契約</h2>
 <p>議会の議決が要る大きな契約のうち、額の大きい3件です。令和5年5月からの分と、ごみ処理施設（令和4年12月）の中で比べています。</p>
 <ol class="kei3">{% for k in KEI[:3] %}<li><a href="keiyaku/{{ k.id }}.html">{{ k['契約の名前'] }}</a><br><span class="kgaku">{% if k['変更の額'] %}はじめ {{ yomu_en(k['はじめの額']) }} → いま <b>{{ yomu_en(k['いまの額']) }}</b>{% else %}<b>{{ yomu_en(k['いまの額']) }}</b>{% endif %}</span></li>{% endfor %}</ol>

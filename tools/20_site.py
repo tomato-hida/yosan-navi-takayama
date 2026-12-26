@@ -145,6 +145,7 @@ def bunya(P):
 # ---- 説明文（setsumei.json）。額は書かない。図でまとめた款は、使い道なら1つずつの説明を並べ、収入なら「収入の款」の説明を使う ----
 SET = json.loads((Path(__file__).parent / 'setsumei.json').read_text(encoding='utf-8'))
 MATO = {n: a for a, ns in ST['図のまとめ']['収入'] for n in ns if len(ns) > 1}
+SHIRUSHI58 = [n for a, ns in ST['図のまとめ']['収入'] for n in ns if n in SET['収入']]  # AI の下書きの印を付ける収入の款。「収入の款」の15は、だれの下書きかが記録で分からないので、付けない
 def setsu(kind, na):
     """→ [[見出し（要らなければ空）, 文]]"""
     d = SET[kind]
@@ -294,7 +295,7 @@ def kakidasu(ari, ko=''):
     for d in ('kan', 'kou', 'moku', 'okane', 'jigyou', 'kaikei', 'tokubetsu', 'kigyou', 'zaigen', 'bunya', 'keiyaku', 'data', 'moto'): (out / d).mkdir(parents=True)
     env = Environment(loader=FileSystemLoader(MOTO), autoescape=True, undefined=StrictUndefined, trim_blocks=True, lstrip_blocks=True)
     U = lambda f: W['url'][ST['ファイル'][f]]['URL']
-    env.globals.update(tasu=tasu, yen=yen, yomu=yomu, sen=sen, wari=wari, oku=oku, ari=ari, Z=Z, SHU=SHU, setsu_=setsu, RETSU=[b for _, b in RETSU], total=sum(k['本年度'] for k in W['KS']), total7=sum(k['前年度'] for k in W['KS']), SHEET=sum(p['d'] or 0 for p in W['P']), YS=U('予算書'), JT=U('財源充当表'), SR=U('予算資料'), SK=U('宿泊税'), W=W, sumj=lambda L: sum(e['額'] for e in L), bslug={p['id']: g['slug'] for g in W['BU'] for p in g['事業']}, Y0=Y0, Y1=Y1, Y2=Y2, D8=D8, C7=C7, WA=WA, NEN=NEN, ST=ST, abs=abs)
+    env.globals.update(tasu=tasu, yen=yen, yomu=yomu, sen=sen, wari=wari, oku=oku, ari=ari, Z=Z, SHU=SHU, setsu_=setsu, AI58=SHIRUSHI58, RETSU=[b for _, b in RETSU], total=sum(k['本年度'] for k in W['KS']), total7=sum(k['前年度'] for k in W['KS']), SHEET=sum(p['d'] or 0 for p in W['P']), YS=U('予算書'), JT=U('財源充当表'), SR=U('予算資料'), SK=U('宿泊税'), W=W, sumj=lambda L: sum(e['額'] for e in L), bslug={p['id']: g['slug'] for g in W['BU'] for p in g['事業']}, Y0=Y0, Y1=Y1, Y2=Y2, D8=D8, C7=C7, WA=WA, NEN=NEN, ST=ST, abs=abs)
     def hou_(o):  # 説明文1つ分の、使った法律の条（同じ条は1回）
         L = [o] if isinstance(o, dict) and o.get('資料') == '法令' else [y for v in (o.values() if isinstance(o, dict) else o if isinstance(o, list) else []) for y in hou_(v)]
         return list(dict.fromkeys((k['法令'], k['条'], k['url']) if isinstance(k, dict) else k for k in L))
@@ -393,7 +394,7 @@ def kakidasu(ari, ko=''):
     HK = [r for r in F['hoka_kaikei'][1]] if ari else []; BA = {**{('', p['id']): ('一般会計', '一般会計', p['id'], p['名前'], p['d'], f"{NEN}/jigyou/{p['id']}.html") for p in W['P']}, **{(s, p['id']): (s, p['会計']['会計名'], p['生']['事業番号'], p['名前'], p['d'], f"{NEN}/{d}/{p['id']}.html") for s, d, T in (('特別会計', 'tokubetsu', T23), ('企業会計', 'kigyou', K24)) for p in T['事業']}}
     dai = lambda L: max(L, key=lambda p: p['d'] or 0); g1 = max((m for m in W['M'] if 'n' not in m['k']), key=lambda m: m['本年度'] or 0); f_ = lambda x: W['url'][ST['ファイル'][x]]
     d40 = {'NEN': NEN, 'WA': WA, '前の年度': [y['年度'] for y in N21['年']] if N21 else [], '会計': HK, '計': {'一般会計': G1['total'], '特別会計': T23['財布の計'], '企業会計': K24['財布の計'], '事業シート': G1['SHEET'], '全部': T23['計'], '二重': T23['二重']}, 'F': F, '事業': list(BA.values()),
-           '数': {'jigyou': len(W['P']), 'hoka': {'特別会計': len(T23['事業']), '企業会計': len(K24['事業'])}, '説明文': len(SE), '税の説明': sum(m['k'][0] == '1' for m in W['I']), 'ページ': {d.name: len(list(d.glob('*.html'))) for d in out.iterdir() if d.is_dir()}},
+           '数': {'jigyou': len(W['P']), 'hoka': {'特別会計': len(T23['事業']), '企業会計': len(K24['事業'])}, '説明文': len(SE), '税の説明': sum(m['k'][0] == '1' for m in W['I']), '款の説明': len(W['KS']), '財源の款の説明': sum(m['款']['名前'] in SHIRUSHI58 for m in W['I']), '契約の説明': sum(bool(k['会社']) for k in KEI) + 1, 'ページ': {d.name: len(list(d.glob('*.html'))) for d in out.iterdir() if d.is_dir()}},
            '例': {'jigyou': f"jigyou/{dai(W['P'])['id']}.html", 'tokubetsu': f"tokubetsu/{dai(T23['事業'])['id']}.html", 'kigyou': f"kigyou/{dai(K24['事業'])['id']}.html", 'kan': f"kan/{g1['k'][0]}.html", 'kou': f"kou/{'-'.join(g1['k'][:2])}.html", 'moku': f"moku/{g1['slug']}.html", 'kaikei': f"kaikei/{T23['会計'][0]['slug']}.html", 'zaigen': f"zaigen/{max(W['I'], key=lambda m: m['本年度'] or 0)['slug']}.html", 'keiyaku': f"keiyaku/{KEI[0]['id']}.html"},
            'お問い合わせ': SS['お問い合わせ'], 'ソースコード': SS['ソースコード'], '資料': [(f'高山市「{WA}予算編成過程の公開」のページ（事業シートと、予算の資料）', ST['原本のページ']['BASE']), *((f"{f_(x)['リンクの字']}", f_(x)['URL']) for x in ('予算書', '財源充当表', '予算資料')), *((T['原本'][0], T['原本'][1]) for T in (T23, K24))]}
     if ari:

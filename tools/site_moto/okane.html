@@ -5,7 +5,7 @@
 {{ x.zue(z) }}
 {{ x.ai15(AI.okane(z, MZ(z)), false) }}{{ x.wataru23(watasu23(z['目'])) }}
 <details class="tatami" id="yomu" open><summary>説明を読む</summary><p class="nbun">{{ z['文'] }}</p><p><b>だれに払う</b>：{{ z['だれ'][0] }}</p>
-{% if z['種類'] == '職員' %}<p>引き算に使ったのは、予算書の項（{{ z['項']|join('、') }}）の額と、その項の事業シートの額の計です。財源も、同じ引き算で出しました。市の資料に、この額がそのまま書かれているわけではありません。</p>{% endif %}</details>
+{% if z['種類'] == '職員' %}<p>引き算に使ったのは、予算書の項（{{ z['項']|join('、') }}）の額と、その項の事業シートの額の計です。財源も、同じ引き算で出しました。市の資料に、この額がそのまま書かれているわけではありません。</p>{% endif %}{{ x.aichu(true) }}</details>
 <details class="tatami" id="suuji"><summary>くわしい数字（目ごとの表）</summary>
 {{ x.zuhyou(z) }}
 <h2>予算書の目ごとの額</h2>
