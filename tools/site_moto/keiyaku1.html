@@ -28,7 +28,7 @@
 {% if ari %}{% if h['問い']['見出し']|length > 6 %}<ol class="toi">{% for q in h['問い']['見出し'][:5] %}<li>{{ q }}</li>{% endfor %}</ol><details><summary>残りの{{ h['問い']['見出し']|length - 5 }}の問い</summary><ol class="toi" start="6">{% for q in h['問い']['見出し'][5:] %}<li>{{ q }}</li>{% endfor %}</ol></details>{% else %}<ol class="toi">{% for q in h['問い']['見出し'] %}<li>{{ q }}</li>{% endfor %}</ol>{% endif %}<p class="chu">問いの字は、みらい議会＠高山市の画面に出ているものと同じです。会議録の字そのままではありません。</p>{% endif %}
 {% elif h['ぎかいだより'] is defined %}{% if ari %}<p>{{ h['ぎかいだより']['名前'] }}に載っている質疑です。</p><ul class="toi">{% for q in h['ぎかいだより']['問い'] %}<li>「{{ q }}」</li>{% endfor %}</ul>{% endif %}<p><a class="gen" href="{{ h['ぎかいだより'].url }}" rel="noopener noreferrer" target="_blank">{{ h['ぎかいだより']['名前'] }}</a></p><p>この議案には、{{ h['委員会'] }}の附帯決議があります。{{ x.genpon(h['附帯決議'], 1, '附帯決議') }}</p>
 {% else %}<p>{{ x.toi(h) }}。</p>{% endif %}
-{% if h['みらい議会'] %}<p><a href="{{ h['みらい議会'] }}" rel="noopener noreferrer" target="_blank">みらい議会＠高山市で、{{ h['議案番号'] }}を見る</a></p>{% endif %}</section>
+{% if h['みらい議会'] %}<p><a href="{{ h['みらい議会'] }}">みらい議会＠高山市で、{{ h['議案番号'] }}を見る</a></p>{% endif %}</section>
 {% endfor %}
 {% if k['いっしょに載っている契約'] %}<h2>議案の資料に、いっしょに載っている契約</h2>
 <p>この契約に関わる、別の契約です。上の額には入っていません。</p>
