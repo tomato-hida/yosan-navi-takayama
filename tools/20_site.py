@@ -146,7 +146,7 @@ def bunya(P):
 SET = json.loads((Path(__file__).parent / 'setsumei.json').read_text(encoding='utf-8'))
 MATO = {n: a for a, ns in ST['図のまとめ']['収入'] for n in ns if len(ns) > 1}
 KEI59 = '契約の会社と税'  # m.html の kumibun の説明
-MADA59 = {'地方特例交付金', '予備費', '寄附金', '契約の会社と税'}  # まだ「別の AI で確かめた」と書かない説明の名前（款、お金の種類、KEI59）。下の zumi59 が印の文を選ぶ
+MADA59 = {'予備費', '寄附金', '契約の会社と税'}  # まだ「別の AI で確かめた」と書かない説明の名前（款、お金の種類、KEI59）。下の zumi59 が印の文を選ぶ
 def zumi59(*L): return not MADA59 & set(L)
 def setsu(kind, na):
     """→ [[見出し（要らなければ空）, 文]]"""
