@@ -5,7 +5,7 @@
 {{ x.ede('../') }}
 <p>収入の名前を押すと、どの目に、いくら充てられているかが見られます。充当額は、事業費の一部です。</p>
 {{ x.gikaigyou(GI['区切り']|selectattr('名前', 'equalto', '歳入全款')|first) }}
-{% for k in W.KI %}<section id="k{{ k['番号'] }}"><h2>{{ k['番号'] }} {{ k['名前'] }}</h2><p>{{ yen(k['本年度']) }}　歳入の総額に対する割合 {{ wari(k['本年度'], total) }}</p><div class="setsu">{{ x.setsumei('収入', k['名前']) }}{% if k['名前'] in AI58 %}{{ x.aichu58() }}{% endif %}</div>
+{% for k in W.KI %}<section id="k{{ k['番号'] }}"><h2>{{ k['番号'] }} {{ k['名前'] }}</h2><p>{{ yen(k['本年度']) }}　歳入の総額に対する割合 {{ wari(k['本年度'], total) }}</p><div class="setsu">{{ x.setsumei('収入', k['名前']) }}{{ x.aichu58(zumi=zumi59(k['名前'])) }}</div>
 <div class="hyou"><table class="su"><thead><tr><th>名前</th><th>本年度の収入</th><th>前年度</th><th>充当表で充てられた額</th></tr></thead><tbody>
 {% for h in k['項'].values() %}{% for m in h['目'] %}<tr><td><a href="{{ m.slug }}.html">{{ m['名前'] }}</a>{% if h['名前'] != m['名前'] %} <small>{{ h['名前'] }}</small>{% endif %}</td><td>{{ yen(m['本年度']) }}</td><td>{{ yen(m['前年度']) }}</td><td>{% if m['充当'] %}{{ yen(sumj(m['充当'])) }}{% else %}<small>充当表に無い</small>{% endif %}</td></tr>
 {% endfor %}{% endfor %}</tbody></table></div></section>{% endfor %}

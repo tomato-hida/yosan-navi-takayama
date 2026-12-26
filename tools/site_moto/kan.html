@@ -6,7 +6,7 @@
 {{ x.atama10(mc['絵'], k['名前'], '款' ~ k['番号'], k['本年度'], r|sort(attribute=2, reverse=true), '項', GK[k['名前']]) }}
 <p class="michi"><a href="../index.html">町の絵</a> ＞ {{ k['名前'] }}</p>
 <p>前年度は {{ yen(k['前年度']) }}、比較は {{ yen(k['比較'], True) }}。歳出の総額に対する割合は {{ wari(k['本年度'], total) }}。</p>
-<div class="setsu">{{ x.setsumei('使い道', k['名前']) }}{{ x.aichu58() }}</div>
+<div class="setsu">{{ x.setsumei('使い道', k['名前']) }}{{ x.aichu58(zumi=zumi59(k['名前'])) }}</div>
 <details class="tatami" id="suuji"><summary>くわしい数字（財源、項と目の表）</summary>
 <h2>財源の内訳</h2>
 {% set r = [] %}{% for z in Z %}{% if k[z] is not none %}{% set _ = r.append([None, z, k[z]]) %}{% endif %}{% endfor %}
