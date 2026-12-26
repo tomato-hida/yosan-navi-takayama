@@ -27,3 +27,10 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
+# タブのマーク（ファビコン）の字の形
+
+`tools/sonomama/favicon.svg`・`favicon.ico`・`apple-touch-icon.png`（作るのは `tools/119_icon.py`）の「予」の字は、次のフォントの輪郭を、図の形（パス）にして使っています。フォントのファイルは入れていません。
+
+- Noto Sans JP（版 2.04、太さ 700）
+- © 2014-2021 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source'.
+- SIL Open Font License, Version 1.1（https://openfontlicense.org/ ）

@@ -275,9 +275,12 @@ def machi(o, W, man, SAKI, GK):
     if nai: print('額が0円か書かれていない事業で、「そのほか」の一覧に入れられないもの', nai)
     return {'建物': TA, 'ない': [[NO[x['款']], man(x['額（千円）']), yomu(x['額（千円）']), next(n for n, k in KU.items() if k['名前'] == x['款'])] for x in sorted(o['絵にない款'], key=lambda x: -x['額（千円）'])]}
 
+def ICON62(mt):
+    """タブのマークの3行。mt：moto への道。3つのファイルは、moto のとなり（サイトの直下）にある"""
+    return Markup('<link rel="icon" href="{0}favicon.ico" sizes="16x16 32x32 48x48">\n<link rel="icon" href="{0}favicon.svg" type="image/svg+xml">\n<link rel="apple-touch-icon" href="{0}apple-touch-icon.png">'.format(mt.removesuffix('moto/')))
 def ogp51(top, ko, L, na, nashi, sheet):
     """リンクを貼ったときの箱。公開の形の全部のページの head に、説明と絵の行を足す。題は title、住所は canonical をそのまま使う。na：事業のページ → 事業の名前。nashi：お金の通り道の図が無い（額の欄が空か、0円の）事業のページ。sheet：予算書から出した数も字も無い、別の財布の事業のページ"""
-    kihon = f'高山市の{WA}の当初予算を、1万円の町の絵からたどれるサイトです。個人が作った非公式のものです。'; ME = '<link rel="icon" href="data:,">\n'
+    kihon = f'高山市の{WA}の当初予算を、1万円の町の絵からたどれるサイトです。個人が作った非公式のものです。'; ME = 'apple-touch-icon.png">\n'
     for x in L:
         s = (top / x).read_text(encoding='utf-8'); [t] = re.findall('<title>(.+?)</title>', s); [u] = re.findall('<link rel="canonical" href="(.+?)">', s); assert s.count(ME) == 1, x
         d = html.escape(f'{na[x]}（{WA} 高山市）' + ('。市の事業シートに書かれている、事業の目的や内容を見られます。' if x in nashi else 'の予算。どこから来たお金で、何に使うかを、' + ('市の資料' if x in sheet else '市の事業シートと予算書') + 'から見られます。') if x in na else kihon); t = html.escape(html.unescape(t))
@@ -297,7 +300,7 @@ def kakidasu(ari, ko=''):
     for d in ('kan', 'kou', 'moku', 'okane', 'jigyou', 'kaikei', 'tokubetsu', 'kigyou', 'zaigen', 'bunya', 'keiyaku', 'data', 'moto'): (out / d).mkdir(parents=True)
     env = Environment(loader=FileSystemLoader(MOTO), autoescape=True, undefined=StrictUndefined, trim_blocks=True, lstrip_blocks=True)
     U = lambda f: W['url'][ST['ファイル'][f]]['URL']
-    env.globals.update(tasu=tasu, yen=yen, yomu=yomu, sen=sen, wari=wari, oku=oku, ari=ari, Z=Z, SHU=SHU, setsu_=setsu, zumi59=zumi59, TASU60=SET['税の説明に足す1文'], KEI59=KEI59, NA59=[n for k in ('使い道', '収入', 'お金の種類') for n in SET[k]], NA59K=list(SET['収入の款']), RETSU=[b for _, b in RETSU], total=sum(k['本年度'] for k in W['KS']), total7=sum(k['前年度'] for k in W['KS']), SHEET=sum(p['d'] or 0 for p in W['P']), YS=U('予算書'), JT=U('財源充当表'), SR=U('予算資料'), SK=U('宿泊税'), W=W, sumj=lambda L: sum(e['額'] for e in L), bslug={p['id']: g['slug'] for g in W['BU'] for p in g['事業']}, Y0=Y0, Y1=Y1, Y2=Y2, D8=D8, C7=C7, WA=WA, NEN=NEN, ST=ST, abs=abs)
+    env.globals.update(ICON62=ICON62, tasu=tasu, yen=yen, yomu=yomu, sen=sen, wari=wari, oku=oku, ari=ari, Z=Z, SHU=SHU, setsu_=setsu, zumi59=zumi59, TASU60=SET['税の説明に足す1文'], KEI59=KEI59, NA59=[n for k in ('使い道', '収入', 'お金の種類') for n in SET[k]], NA59K=list(SET['収入の款']), RETSU=[b for _, b in RETSU], total=sum(k['本年度'] for k in W['KS']), total7=sum(k['前年度'] for k in W['KS']), SHEET=sum(p['d'] or 0 for p in W['P']), YS=U('予算書'), JT=U('財源充当表'), SR=U('予算資料'), SK=U('宿泊税'), W=W, sumj=lambda L: sum(e['額'] for e in L), bslug={p['id']: g['slug'] for g in W['BU'] for p in g['事業']}, Y0=Y0, Y1=Y1, Y2=Y2, D8=D8, C7=C7, WA=WA, NEN=NEN, ST=ST, abs=abs)
     def hou_(o):  # 説明文1つ分の、使った法律の条（同じ条は1回）
         L = [o] if isinstance(o, dict) and o.get('資料') == '法令' else [y for v in (o.values() if isinstance(o, dict) else o if isinstance(o, list) else []) for y in hou_(v)]
         return list(dict.fromkeys((k['法令'], k['条'], k['url']) if isinstance(k, dict) else k for k in L))
@@ -403,8 +406,9 @@ def kakidasu(ari, ko=''):
         t40 = ai40.bun(d40, ko); m40 = env.get_template('m.html').make_module(dict(env.globals)); (top / 'llms.txt').write_text(t40, encoding='utf-8', newline='\n'); (top / 'jigyou-ichiran.md').write_text(ai40.ichiran(d40, ko), encoding='utf-8', newline='\n')
         (top / 'ai.html').write_text(env.get_template('ai.html').render(R=f'{ko}{NEN}/', MT='moto/', AIU=ko + 'ai.html', MICHI='ai.html', NAKAMI=ai40.html(t40, SS['お問い合わせ'] and str(m40.toi47(ai40.TOIN)), SS['ソースコード'] and str(m40.gh49(ai40.SRCN)))), encoding='utf-8')
     (top / 'index.html').write_text(env.get_template('iriguchi.html').render(saishin=saishin, NANI40=ai40.NANI(d40), KOU40=''.join(ai40.KOUSHIKI)), encoding='utf-8')
+    for x in ('favicon.svg', 'favicon.ico', 'apple-touch-icon.png'): shutil.copyfile(Path(__file__).parent / 'sonomama' / x, top / x)  # タブのマークは、手元用にも置く
     if ko:
-        SONO = sorted((Path(__file__).parent / 'sonomama').iterdir()); [shutil.copyfile(f, top / f.name) for f in SONO]  # 直下にそのまま置くもの（Google の確認のファイルと、リンクを貼ったときの絵）。公開の形のときだけ。ページに数えない
+        SONO = sorted((Path(__file__).parent / 'sonomama').iterdir()); [shutil.copyfile(f, top / f.name) for f in SONO]  # 直下にそのまま置くもの（Google の確認のファイル、リンクを貼ったときの絵、タブのマーク）。公開の形のときだけ。ページに数えない
         L_ = sorted(f.relative_to(top).as_posix() for f in top.rglob('*.html') if f not in [top / x.name for x in SONO]); (top / 'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + ''.join(f"<url><loc>{ko}{'' if x == 'index.html' else x}</loc></url>\n" for x in L_) + '</urlset>\n', encoding='utf-8', newline='\n')
         ogp51(top, ko, L_, {b[5]: b[3] for b in BA.values()}, {f"{NEN}/{d}/{p['id']}.html" for d, X in (('jigyou', W['P']), ('tokubetsu', T23['事業']), ('kigyou', K24['事業'])) for p in X if not p['図']},
               {f"{NEN}/{d}/{p['id']}.html" for d, X in (('tokubetsu', T23['事業']), ('kigyou', K24['事業'])) for p in X if p['図'] and not p.get('まとめ') and not yosan38(p['id'], p['生'], p['d'])})
