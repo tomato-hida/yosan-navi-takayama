@@ -331,5 +331,15 @@ SOFTWARE. */
   if (K && D && r) deru();
   refresh();
 })();
+/* 「どう決まった？」の年度のボタン（幅700px までの画面だけに出る。形は style.css）。動かないときは、全部の年度が出たまま */
+(function () {
+  var K = document.querySelector('.nagare66'); if (!K) return;
+  var B = [].slice.call(K.querySelectorAll('.erabu66 button')), S = [].slice.call(K.querySelectorAll('.nen66'));
+  B.forEach(function (b) { b.addEventListener('click', function () {
+    B.forEach(function (q) { q.setAttribute('aria-pressed', String(q === b)); });
+    S.forEach(function (s) { s.classList.toggle('on', s.dataset.nen === b.dataset.nen); });
+  }); });
+  K.classList.add('ugoku66');
+})();
 /* 自分の AI に聞く（部品は ai15.js） */
 (function () { var D = document.querySelector('.ai15'); if (D && !document.getElementById('ai17')) window.addEventListener('pageshow', window.ai15(D)); })();

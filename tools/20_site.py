@@ -15,6 +15,7 @@ from oranai34 import oru, oru39, oru40
 from yosan38 import yosan38
 from zu10 import tsunagu, zu10, zue
 import nendo21
+import nagare66
 import shitei19
 import kigyou24
 import tokubetsu23
@@ -304,7 +305,7 @@ def kakidasu(ari, ko=''):
     def hou_(o):  # 説明文1つ分の、使った法律の条（同じ条は1回）
         L = [o] if isinstance(o, dict) and o.get('資料') == '法令' else [y for v in (o.values() if isinstance(o, dict) else o if isinstance(o, list) else []) for y in hou_(v)]
         return list(dict.fromkeys((k['法令'], k['条'], k['url']) if isinstance(k, dict) else k for k in L))
-    env.globals.update(hou_=hou_); env.filters['oru'] = oru; env.filters['oru39'] = oru39; env.filters['oru40'] = oru40; env.globals.update(TOI47=SS['お問い合わせ'], TOIN47=ai40.TOIN, SRC49=SS['ソースコード'], SRCN49=ai40.SRCN, SHIN63=ai40.SHIN, KUNI61=ai40.KUNI, KUNIATO61=ai40.KUNIATO, KO=ko, SHI='' if ko else '（試作）', SHI2='' if ko else '試作です。')
+    env.globals.update(hou_=hou_); env.filters['oru'] = oru; env.filters['oru39'] = oru39; env.filters['oru40'] = oru40; env.filters['oru66'] = nagare66.oru66; env.globals.update(TOI47=SS['お問い合わせ'], TOIN47=ai40.TOIN, SRC49=SS['ソースコード'], SRCN49=ai40.SRCN, SHIN63=ai40.SHIN, KUNI61=ai40.KUNI, KUNIATO61=ai40.KUNIATO, KO=ko, SHI='' if ko else '（試作）', SHI2='' if ko else '試作です。')
     KEI, MADA = keiyaku(ari); KJ = defaultdict(list); env.globals.update(HR=json.loads((ROOT / 'data/hourei/hourei.json').read_text(encoding='utf-8')), EG='https://laws.e-gov.go.jp/', hi4=lambda d: '{}年{}月{}日'.format(*map(int, d.split('-'))))  # 法令と条例
     for k in KEI:
         for j in k['事業']:
@@ -349,6 +350,8 @@ def kakidasu(ari, ko=''):
         if p['id'] in SK and p['図']['だれ']: p['図']['だれ'] = shitei19.kesu(p['図']['だれ'])  # 下に団体の名前が出るので、同じ団体を言う短い行は消す
     # 年度ごとの額。番号が書いてある所は、この年度にページのある事業ならリンクにする（字は変えない）
     N21 = nendo21.yomikomi(W['P']); I21 = {p['id'] for p in W['P']}; env.globals.update(N21=N21, kugiri21=lambda t: [(a, a in I21) for a in re.split(r'(?<!\d)(\d{5})(?!\d)', t) if a])
+    # 「どう決まった？」の、年度ごとの流れ（要求から決算の認定まで）。前の年度の議案は、122_gikai66.py が書き出したもの
+    N66 = nagare66.yomikomi(GI, sen, {k['番号']: k['名前'] for k in W['KS']}); env.globals.update(N66=N66, NEN66=[(m, nagare66.W(m)) for m in nagare66.NEN3])
     # 「自分の AI に聞く」でコピーする文。数字と字は、ページと同じデータから作る
     G1 = env.globals; hi_ = sorted({r['取った日時'][:10] for r in W['url'].values()}); assert len(hi_) == 1; bm_ = {m['slug']: m for m in W['M']}
     env.globals.update(SHITSU=SHITSUMON, SHITSU_TATE=SHITSU_TATE, SHITSU_ERABU=SHITSU_ERABU, MZ=lambda z: [bm_[m['slug']] for m in z['目']], AI=Ai15(SK=SK, yomu=yomu, man=kan1, total=G1['total'], WA=WA, Y0=Y0, Y2=Y2, C7=C7, GI=GI, GK=G1['GK'], SE=SE, YS=G1['YS'], JT=G1['JT'], SR=G1['SR'], hi4=G1['hi4'], toru=G1['hi4'](hi_[0])))
@@ -378,7 +381,7 @@ def kakidasu(ari, ko=''):
     for p in T23['事業']: pg(f"tokubetsu/{p['id']}.html", 'tokubetsu.html', p=p)
     for k in K24['会計']: pg(f"kaikei/{k['slug']}.html", 'kigyou.html', k=k)
     for p in K24['事業']: pg(f"kigyou/{p['id']}.html", 'kigyou1.html', p=p)
-    F = {**kubaru(W, ari), **(kubaru40(W, T23, K24, ZOU30) if ari else {})}
+    F = {**kubaru(W, ari), **(kubaru40(W, T23, K24, ZOU30) if ari else {}), 'nagare': ('一般会計の事業の、年度ごとの流れ（要求、査定、最終予算、決算と、議会の議案）。1行＝事業×年度', nagare66.retsu(W['P'], N66))}
     for nm, (_, rows) in F.items():
         (out / f'data/{nm}.json').write_text(json.dumps(rows, ensure_ascii=False, indent=0), encoding='utf-8')
         with open(out / f'data/{nm}.csv', 'w', encoding='utf-8-sig', newline='') as f: w = csv.DictWriter(f, rows[0].keys()); w.writeheader(); w.writerows(rows)

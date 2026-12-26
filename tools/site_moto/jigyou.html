@@ -10,7 +10,7 @@
 <div class="naka10"><p class="nani10">何のお金？</p><div class="naka-e">{{ ec(p['絵']) }}</div><h1>{{ p['題']|oru }}</h1>{% if p['題'] != p['名前'] %}<p class="nmei10">市の事業名：{{ p['名前']|oru }}</p>{% endif %}
 {% if z %}<p class="nochi">1万円のうち</p><p class="okane">{{ x.maru(z['円']) }}</p>{% endif %}{% if z %}{{ x.honto(p.d) }}{% else %}<p class="ookii">{{ yen(p.d) }}</p>{% endif %}{% if not z %}<p>{% if p.d is none %}事業シートの市長査定額の欄が空です。{% else %}{{ WA }}の額は0円です。{% endif %}</p>{% endif %}</div>
 {% if z %}<div class="yaji" aria-hidden="true"></div>{{ x.migi10(z, SK19.get(p.id)) }}{% endif %}
-<div class="kimaru"><h2>どう決まった？</h2><ol>{% for n, i in [('課の要求', 3), ('財務部の査定', 4), ('市長の査定', 5)] %}<li><span>{{ n }}</span><b>{% set v = p['行'][0]['額'][i] %}{{ '—' if v is none else yomu(v) }}</b></li>{% endfor %}{{ x.gikai10(KJ.get(p.id, []), p['目']['款']['名前']) }}</ol>{% if p.id in SK19 %}{{ x.gian19(SK19[p.id]) }}{% endif %}</div>
+<div class="kimaru nagare66"><h2>どう決まった？</h2>{{ x.nagare66(N66[p.id], KJ.get(p.id, [])) }}{% if p.id in SK19 %}{{ x.gian19(SK19[p.id]) }}{% endif %}</div>
 </section>
 {% if N21 %}<section class="nendo21 nendo25"><h2>年度ごとの額（当初予算）</h2><p><span>{{ WA }} <b>{{ N21['から'] if p.d is none else yomu(p.d) }}</b></span>{% for y in N21['年'] %}{% set q = y['J'][p.id] %} <span>{{ y['年度'] }} <b>{{ y['ない'] if not q['シート'] else N21['から'] if q['前'] is none else yomu(q['前']) }}</b></span>{% endfor %}</p>{% for a, b in N21['名前'][p.id] %}<p class="na21">{{ a|join('・') }}の名前：{{ b }}</p>{% endfor %}</section>{% endif %}
 {% if z %}{{ x.ai15(AI.jigyou(p)) }}{% endif %}
