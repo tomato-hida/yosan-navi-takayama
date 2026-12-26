@@ -15,6 +15,7 @@ from oranai34 import oru, oru39, oru40
 from yosan38 import yosan38
 from zu10 import tsunagu, zu10, zue
 import nendo21
+import jisseki67
 import nagare66
 import shitei19
 import kigyou24
@@ -352,6 +353,8 @@ def kakidasu(ari, ko=''):
     N21 = nendo21.yomikomi(W['P']); I21 = {p['id'] for p in W['P']}; env.globals.update(N21=N21, kugiri21=lambda t: [(a, a in I21) for a in re.split(r'(?<!\d)(\d{5})(?!\d)', t) if a])
     # 「どう決まった？」の、年度ごとの流れ（要求から決算の認定まで）。前の年度の議案は、122_gikai66.py が書き出したもの
     N66 = nagare66.yomikomi(GI, sen, {k['番号']: k['名前'] for k in W['KS']}); env.globals.update(N66=N66, NEN66=[(m, nagare66.W(m)) for m in nagare66.NEN3])
+    # 市が書いた、2つ前の年度の実績と評価の字（その年度の並びの下の、たたみ）。市の文章を入れる版だけ
+    J67 = jisseki67.yomikomi(W['P']) if ari else dict.fromkeys(p['id'] for p in W['P']); env.globals.update(J67=J67, NUKU67=jisseki67.NUKU, KOTOWARI67=jisseki67.KOTOWARI, ERABU67=jisseki67.ERABU)
     # 「自分の AI に聞く」でコピーする文。数字と字は、ページと同じデータから作る
     G1 = env.globals; hi_ = sorted({r['取った日時'][:10] for r in W['url'].values()}); assert len(hi_) == 1; bm_ = {m['slug']: m for m in W['M']}
     env.globals.update(SHITSU=SHITSUMON, SHITSU_TATE=SHITSU_TATE, SHITSU_ERABU=SHITSU_ERABU, MZ=lambda z: [bm_[m['slug']] for m in z['目']], AI=Ai15(SK=SK, yomu=yomu, man=kan1, total=G1['total'], WA=WA, Y0=Y0, Y2=Y2, C7=C7, GI=GI, GK=G1['GK'], SE=SE, YS=G1['YS'], JT=G1['JT'], SR=G1['SR'], hi4=G1['hi4'], toru=G1['hi4'](hi_[0])))
@@ -381,7 +384,7 @@ def kakidasu(ari, ko=''):
     for p in T23['事業']: pg(f"tokubetsu/{p['id']}.html", 'tokubetsu.html', p=p)
     for k in K24['会計']: pg(f"kaikei/{k['slug']}.html", 'kigyou.html', k=k)
     for p in K24['事業']: pg(f"kigyou/{p['id']}.html", 'kigyou1.html', p=p)
-    F = {**kubaru(W, ari), **(kubaru40(W, T23, K24, ZOU30) if ari else {}), 'nagare': ('一般会計の事業の、年度ごとの流れ（要求、査定、最終予算、決算と、議会の議案）。1行＝事業×年度', nagare66.retsu(W['P'], N66))}
+    F = {**kubaru(W, ari), **(kubaru40(W, T23, K24, ZOU30) if ari else {}), 'nagare': ('一般会計の事業の、年度ごとの流れ（要求、査定、最終予算、決算と、議会の議案）。1行＝事業×年度', nagare66.retsu(W['P'], N66)), **({'jisseki': (f'一般会計の事業シートに市が書いた、{Y2}の実績・評価などの字。予算ナビの評価ではない。1行＝事業×欄', jisseki67.retsu(W['P'], J67))} if ari else {})}
     for nm, (_, rows) in F.items():
         (out / f'data/{nm}.json').write_text(json.dumps(rows, ensure_ascii=False, indent=0), encoding='utf-8')
         with open(out / f'data/{nm}.csv', 'w', encoding='utf-8-sig', newline='') as f: w = csv.DictWriter(f, rows[0].keys()); w.writeheader(); w.writerows(rows)
