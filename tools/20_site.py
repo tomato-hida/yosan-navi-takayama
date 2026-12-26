@@ -362,6 +362,8 @@ def kakidasu(ari, ko=''):
     env.globals.update(en=en, yomu_en=yomu_en, KEI=KEI, KEI_MADA=MADA, KJ=KJ)
     # 特別会計（別の財布）。一般会計の額には足さない
     T23 = tokubetsu23.yomikomi(W, oku, sagasu, bun, bangou, GYOU, RETSU, ari); K24 = kigyou24.yomikomi(W, sagasu, bun, bangou, RETSU, ari); T23['渡す目'] = {**T23['渡す目'], **K24['渡す目']}; W['T23'] = T23['渡す目']; env.filters['hi4'] = G1['hi4']; env.globals.update(T23=T23, BETSU='保険料や使用料、国・県のお金などで回している、別の財布です。市の財布からも、お金を渡しています。', BETSUJ='市の財布（一般会計）とは別の財布のお金です。', K24=K24, BETSUK='水道料金や下水道の使用料などで回している、別の財布です。市の財布からも、お金を渡しています。', WAMAE=f'令和{int(NEN[1:]) - 1}年度', HOKA26='この1万円は、この財布だけのものです。町の絵（市の財布）の1万円とは別です。', SAIFU26={'t': '保険などの別の財布', 'k': '水道と下水道の財布'}, watasu23=lambda L: [T23['渡す目'][m['slug']] for m in L if m['slug'] in T23['渡す目']], SAIFU=[('', '市の財布', '一般会計', 'index.html'), ('tokubetsu', '保険などの別の財布', '特別会計', '#tokubetsu'), ('kigyou', '水道と下水道の財布', '企業会計', '#kigyou')])
+    # 特別会計と企業会計の事業の、年度ごとの流れと、市が書いた実績と評価。議案は、128_gikai68.py が書き出したもの
+    P68 = T23['事業'] + K24['事業']; N68 = nagare66.yomikomi68(P68, sen); J68 = jisseki67.yomikomi(P68) if ari else dict.fromkeys(p['id'] for p in P68); env.globals.update(N68=N68, J68=J68, HI68=sorted({r['取った日時'][:10] for m in nagare66.NEN3[1:] for r in csv.DictReader(open(ROOT / f'data/r{m}_hoka/genpon_ichiran.csv', encoding='utf-8-sig')) if r['結果'] == 'ok'})); kn68 = lambda p: (p['会計']['会計名'].replace('(', '（').replace(')', '）'), p['生']['事業番号'])
     n = 0
     def pg(path, tpl, **kw):
         nonlocal n; n += 1; (out / path).write_text(env.get_template(tpl).render(**{'R': (R := '../' * path.count('/')), 'MT': R + '../moto/', 'AIU': R + '../ai.html', 'MICHI': f'{NEN}/{path}', **kw}), encoding='utf-8')
@@ -384,7 +386,7 @@ def kakidasu(ari, ko=''):
     for p in T23['事業']: pg(f"tokubetsu/{p['id']}.html", 'tokubetsu.html', p=p)
     for k in K24['会計']: pg(f"kaikei/{k['slug']}.html", 'kigyou.html', k=k)
     for p in K24['事業']: pg(f"kigyou/{p['id']}.html", 'kigyou1.html', p=p)
-    F = {**kubaru(W, ari), **(kubaru40(W, T23, K24, ZOU30) if ari else {}), 'nagare': ('一般会計の事業の、年度ごとの流れ（要求、査定、最終予算、決算と、議会の議案）。1行＝事業×年度', nagare66.retsu(W['P'], N66)), **({'jisseki': (f'一般会計の事業シートに市が書いた、{Y2}の実績・評価などの字。予算ナビの評価ではない。1行＝事業×欄', jisseki67.retsu(W['P'], J67))} if ari else {})}
+    F = {**kubaru(W, ari), **(kubaru40(W, T23, K24, ZOU30) if ari else {}), 'nagare': ('事業の、年度ごとの流れ（要求、査定、最終予算、決算と、議会の議案）。一般会計、特別会計、企業会計。1行＝事業×年度', nagare66.retsu(W['P'], N66) + nagare66.retsu(P68, N68, kn68)), **({'jisseki': (f'事業シートに市が書いた、{Y2}の実績・評価などの字。一般会計、特別会計、企業会計。予算ナビの評価ではない。1行＝事業×欄', jisseki67.retsu(W['P'], J67) + jisseki67.retsu(P68, J68, kn68))} if ari else {})}
     for nm, (_, rows) in F.items():
         (out / f'data/{nm}.json').write_text(json.dumps(rows, ensure_ascii=False, indent=0), encoding='utf-8')
         with open(out / f'data/{nm}.csv', 'w', encoding='utf-8-sig', newline='') as f: w = csv.DictWriter(f, rows[0].keys()); w.writeheader(); w.writerows(rows)
