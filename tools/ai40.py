@@ -7,7 +7,7 @@ from markupsafe import Markup
 sen = lambda n: f'{n:,}千円'
 TOIN = '誤りの報告・お問い合わせ'  # フォームへのリンクの名前。住所は site_settei.json（空なら出さない）
 SRCN = 'ソースコード（GitHub）'  # リポジトリへのリンクの名前。住所は site_settei.json（空なら出さない）
-SHIN = ('高山市の公式サイト', 'https://www.city.takayama.lg.jp/')  # 市の公式サイトへのリンクの字と住所。全部のページの下の並びと、下の文が使う
+SHIN = ('高山市の公式サイト', 'https://www.city.takayama.lg.jp/')  # 市の公式サイトへのリンクの字と住所。data.html と、下の文が使う。「公式のサイトではない」と書いた文と一緒の所にだけ置く（第64段階）
 KUNI = ('Japan Dashboard 地方財政（市町村ごと）（デジタル庁・総務省）', 'https://www.digital.go.jp/resources/japandashboard/municipal-finance')  # 国のダッシュボードへのリンクの字と住所。data.html と、下の文が使う
 KUNIATO = '開いたあと、ダッシュボードの中で岐阜県・高山市を選びます。国のページの数字は決算のもので、年度も、会計のまとめ方も、このサイト（当初予算）と違います。このサイトの額や割合とは合いません。'  # そのリンクに続く文。国のページの数字と年度は書かない（毎年変わるため）
 KOUSHIKI = ['高山市の公式のサイトではありません。', '個人が運営しています。政党が運営するものではありません。', '配分の良し悪しは、評価していません。']

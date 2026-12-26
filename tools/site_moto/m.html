@@ -49,7 +49,6 @@
 </div>{% endmacro %}
 {% macro toi47(ji) %}{# お問い合わせのフォームへのリンク。住所は site_settei.json の「お問い合わせ」。空なら、字だけ #}{% if TOI47 %}<a class="toi47" href="{{ TOI47 }}" rel="noopener noreferrer" target="_blank">{{ ji }}{{ soto() }}</a>{% else %}{{ ji }}{% endif %}{% endmacro %}
 {% macro gh49(ji) %}{# ソースコードのリポジトリへのリンク。住所は site_settei.json の「ソースコード」。空なら、何も出さない。形はお問い合わせのリンクと同じ #}{% if SRC49 %}<a class="toi47" href="{{ SRC49 }}" rel="noopener noreferrer" target="_blank">{{ ji }}{{ soto() }}</a>{% endif %}{% endmacro %}
-{% macro shi63() %}{# 高山市の公式サイトへのリンク。字と住所は ai40.py の SHIN。形はお問い合わせのリンクと同じ #}<a class="toi47" href="{{ SHIN63[1] }}" rel="noopener noreferrer" target="_blank">{{ SHIN63[0] }}{{ soto() }}</a>{% endmacro %}
 {% macro aichu(ore=false) %}{# ore：「下書き」を途中で折らない #}<p class="chu aichu">説明は、市の資料や国の法律をもとに AI が{% if ore %}<span>下書き</span>{% else %}下書き{% endif %}し、機械と別の AI で確かめたものです。まちがいを見つけたら{{ toi47('教えてください') }}。</p>{% endmacro %}
 {% macro aichu58(ji='説明', zumi=false) %}{# 款・財源・お金の種類の短い説明（setsumei.json）と、契約の会社と税の説明に付ける印。zumi：別の AI で確かめ、直す所が無かったもの（20_site.py の zumi59）#}<p class="chu aichu">{{ ji }}は、AI が<span>下書き</span>し{% if zumi %}、別の AI で<span>確かめた</span>もの{% else %}たもの{% endif %}です。まちがいを見つけたら{{ toi47('教えてください') }}。</p>{% endmacro %}
 {% macro honto(v, s=True) %}{# 本当の額。1万円の額のすぐ下に、小さく置く #}<p class="honto{{ ' ookii' if s }}">本当の額は <span>{{ yomu(v) }}</span>{% if s %} <small class="sen10">{{ sen(v) }}</small>{% endif %}</p>{% endmacro %}
