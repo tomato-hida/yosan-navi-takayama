@@ -7,6 +7,8 @@ from markupsafe import Markup
 sen = lambda n: f'{n:,}千円'
 TOIN = '誤りの報告・お問い合わせ'  # フォームへのリンクの名前。住所は site_settei.json（空なら出さない）
 SRCN = 'ソースコード（GitHub）'  # リポジトリへのリンクの名前。住所は site_settei.json（空なら出さない）
+KUNI = ('Japan Dashboard 地方財政（市町村ごと）（デジタル庁・総務省）', 'https://www.digital.go.jp/resources/japandashboard/municipal-finance')  # 国のダッシュボードへのリンクの字と住所。data.html と、下の文が使う
+KUNIATO = '開いたあと、ダッシュボードの中で岐阜県・高山市を選びます。国のページの数字は決算のもので、年度も、会計のまとめ方も、このサイト（当初予算）と違います。このサイトの額や割合とは合いません。'  # そのリンクに続く文。国のページの数字と年度は書かない（毎年変わるため）
 KOUSHIKI = ['高山市の公式のサイトではありません。', '個人が運営しています。政党が運営するものではありません。', '配分の良し悪しは、評価していません。']
 NANI = lambda d: f"予算ナビ＠高山市は、岐阜県高山市の{d['WA']}の当初予算を、市が公開している資料から取り出して、調べられるようにしたサイトです。"
 def tani(f, rows): return '円' if f == 'keiyaku' else '千円' if any(isinstance(v, int) and re.search('額|本年度|収入$|支出$', k) for r in rows for k, v in r.items()) else '額は無い'
@@ -19,7 +21,7 @@ def bun(d, A=''):
     li(f"{d['WA']}の当初予算。年度が始まる前に決めた予算です。", f"一般会計（画面の名前は「市の財布」）：歳出の総額 {sen(T['一般会計'])}。事業シートは{S['jigyou']}事業。", f"特別会計（「保険などの別の財布」）：{len(ka['特別会計'])}つの会計と勘定の歳出の計 {sen(T['特別会計'])}。事業シートは{S['hoka']['特別会計']}枚。", f"企業会計（「水道と下水道の財布」）：{len(ka['企業会計'])}つの会計の支出の計 {sen(T['企業会計'])}。事業シートは{S['hoka']['企業会計']}枚。支出には、その年にお金が出ていかない減価償却費なども入っています。",
        f"{'と'.join(mae)}は、事業ごとの額だけです。一般会計の事業のページの「年度ごとの額」に、それぞれの年度の事業シートの市長査定額を並べています。特別会計と企業会計の事業の、前の年度の額は、{d['WA']}の事業シートに書かれている額です。ほかに、{d['WA']}の予算書に印刷された前の年度の額が、データの「前年度」の列にあります。", '議会で議決した大きな契約。額は、契約の全部の額です。その年度の予算の額ではありません。', '議会の質疑と議案は、みらい議会＠高山市へのリンクです。予算ナビと同じ人が作っているサイトで、市や市議会の公式のサイトではありません。')
     h('入っていないもの')
-    li('決算書。事業シートに印刷された、前の年度までの最終予算と決算の額だけは、データの jigyou_kingaku と hoka_jigyou_kingaku にあります。', f"補正予算。{d['WA']}の途中で変わった額は、入っていません。", '事業ごとの職員の人件費。事業シートの額は、職員人件費を除いたものです。', '事業ごとの支払先の一覧。「だれに払う？」は、市の資料をもとにした短い説明で、一覧ではありません。')
+    li('決算書。事業シートに印刷された、前の年度までの最終予算と決算の額だけは、データの jigyou_kingaku と hoka_jigyou_kingaku にあります。', f"補正予算。{d['WA']}の途中で変わった額は、入っていません。", '事業ごとの職員の人件費。事業シートの額は、職員人件費を除いたものです。', '事業ごとの支払先の一覧。「だれに払う？」は、市の資料をもとにした短い説明で、一覧ではありません。', f'財政の指標（借金や貯金の残り、収入と支出のつり合いなど）と、ほかの市との比べ。市の事業シートに書かれている市債残高などだけは、その事業のページにあります。国のページで見られます：[{KUNI[0]}]({KUNI[1]})。{KUNIATO}')
     h('読みまちがえやすい所')
     li('**1万円は、財布ごとに別のものです。** 画面の「1万円のうち◯円」は、その財布の計を1万円に置きかえた額です。もとの額が違うので、財布をまたいで足したり、くらべたりできません。1円より下は四捨五入でまるめています。もとの額が0円ではなく、まるめると0円になるものは「1円未満」と書いています。',
        f"**予算書の額と、事業シートの額は違います。** 予算書の額には、職員の給料なども入っています。一般会計の総額は {sen(T['一般会計'])}、{S['jigyou']}事業の事業シートの計は {sen(T['事業シート'])} です。",
@@ -62,7 +64,7 @@ def _naka(s):
     o = ''; i = 0
     for m in re.finditer(r'\[([^\]]+)\]\(([^)\s]+)\)|\*\*(.+?)\*\*|`([^`]+)`', s):
         o += escape(s[i:m.start()]); i = m.end()
-        o += f'<a href="{escape(m[2])}"' + (' rel="noopener noreferrer" target="_blank"' if m[2].startswith('https://www.city.takayama') else '') + f'>{escape(m[1])}</a>' if m[1] else f'<b>{escape(m[3])}</b>' if m[3] else f'<code>{escape(m[4])}</code>'
+        o += f'<a href="{escape(m[2])}"' + (' rel="noopener noreferrer" target="_blank"' if m[2].startswith('https://www.city.takayama') or m[2] == KUNI[1] else '') + f'>{escape(m[1])}</a>' if m[1] else f'<b>{escape(m[3])}</b>' if m[3] else f'<code>{escape(m[4])}</code>'
     return o + escape(s[i:])
 def html(t, toi='', src=''):
     """bun() の Markdown（見出し・段落・並び・表だけ）→ HTML。toi・src：お問い合わせと、ソースコードのリンクの形（m.html の toi47・gh49。ほかのページと同じ）"""
@@ -70,7 +72,7 @@ def html(t, toi='', src=''):
     for b in re.split(r'\n\n+', t.strip()):
         L = b.split('\n'); m = re.match(r'(#+) ', b)
         if m: n = len(m[1]); assert len(L) == 1; o.append(f'<h{n}>{_naka(b[n + 1:])}</h{n}>')
-        elif b.startswith('- '): assert all(x.startswith('- ') for x in L); o.append('<ul>' + ''.join(f'<li>{_naka(x[2:])}</li>' if 'AI が下書き' not in x else f'<li class="or59">{_naka(x[2:]).replace("下書き", "<span>下書き</span>")}</li>' for x in L) + '</ul>')
+        elif b.startswith('- '): assert all(x.startswith('- ') for x in L); o.append('<ul>' + ''.join(f'<li>{_naka(x[2:])}</li>' if 'AI が下書き' not in x and KUNI[1] not in x else f'<li class="or59">{_naka(x[2:]).replace("下書き", "<span>下書き</span>")}</li>' for x in L) + '</ul>')
         elif b.startswith('| '): R = [[_naka(y) for y in x[2:-2].split(' | ')] for x in L if not x.startswith('|---')]; assert len({len(r) for r in R}) == 1, b[:200]; o.append('<div class="hyou"><table><thead><tr>' + ''.join(f'<th>{x}</th>' for x in R[0]) + '</tr></thead><tbody>' + '\n'.join('<tr>' + ''.join(f'<td>{x}</td>' for x in r) + '</tr>' for r in R[1:]) + '</tbody></table></div>')
         else: assert len(L) == 1, b; o.append(f'<p>{_naka(b)}</p>')
     s = '\n'.join(o)

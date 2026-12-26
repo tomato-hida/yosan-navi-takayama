@@ -301,7 +301,7 @@ def kakidasu(ari, ko=''):
     def hou_(o):  # 説明文1つ分の、使った法律の条（同じ条は1回）
         L = [o] if isinstance(o, dict) and o.get('資料') == '法令' else [y for v in (o.values() if isinstance(o, dict) else o if isinstance(o, list) else []) for y in hou_(v)]
         return list(dict.fromkeys((k['法令'], k['条'], k['url']) if isinstance(k, dict) else k for k in L))
-    env.globals.update(hou_=hou_); env.filters['oru'] = oru; env.filters['oru39'] = oru39; env.filters['oru40'] = oru40; env.globals.update(TOI47=SS['お問い合わせ'], TOIN47=ai40.TOIN, SRC49=SS['ソースコード'], SRCN49=ai40.SRCN, KO=ko, SHI='' if ko else '（試作）', SHI2='' if ko else '試作です。')
+    env.globals.update(hou_=hou_); env.filters['oru'] = oru; env.filters['oru39'] = oru39; env.filters['oru40'] = oru40; env.globals.update(TOI47=SS['お問い合わせ'], TOIN47=ai40.TOIN, SRC49=SS['ソースコード'], SRCN49=ai40.SRCN, KUNI61=ai40.KUNI, KUNIATO61=ai40.KUNIATO, KO=ko, SHI='' if ko else '（試作）', SHI2='' if ko else '試作です。')
     KEI, MADA = keiyaku(ari); KJ = defaultdict(list); env.globals.update(HR=json.loads((ROOT / 'data/hourei/hourei.json').read_text(encoding='utf-8')), EG='https://laws.e-gov.go.jp/', hi4=lambda d: '{}年{}月{}日'.format(*map(int, d.split('-'))))  # 法令と条例
     for k in KEI:
         for j in k['事業']:
