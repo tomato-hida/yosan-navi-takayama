@@ -9,7 +9,7 @@
 <p>前年度は {{ yen(m['前年度']) }}、比較は {{ yen(m['比較'], True) }}。{{ x.genpon(YS, m.p[0], '予算書') }}</p>
 {% set de = DOE[m.slug] %}
 <div class="setsu"><p class="chu">この収入が入っている款「{{ m['款']['名前'] }}」の説明</p>{{ x.setsumei('収入', m['款']['名前']) }}{{ x.aichu58(zumi=zumi59(m['款']['名前'])) }}</div>
-{% if m.k[0] == '1' %}<div class="setsu" id="zeibun"><p class="chu">「{{ de['名前'] }}」の説明</p><p class="nbun">{{ x.bunra(de['文']) }}</p><p class="nbun"><b>だれが払う</b>：{{ de['だれが払う']['文'] }}</p>
+{% if m.k[0] == '1' %}<div class="setsu" id="zeibun"><p class="chu">「{{ de['名前'] }}」の説明</p><p class="nbun">{{ x.bunra(de['文']) }}</p><p class="nbun"><b>だれが払う</b>：{{ de['だれが払う']['文'] }}</p>{% if m.slug in TASU60 %}<p class="nbun">{{ TASU60[m.slug] }}</p>{% endif +%}
 <details class="moto"><summary>この説明の、もとの資料</summary>{{ x.konkyo(de['文'][0]['根拠']) }}<h4>だれが払う</h4>{{ x.konkyo(de['だれが払う']['根拠']) }}</details>{{ x.aichu() }}</div>{% endif %}
 <h2>どこに充てられているか</h2>
 {% if m['充当'] %}<p>充当額は、事業費の一部です。目の額と足さないでください。{{ x.genpon(JT, m['充当'][0].p, '財源充当表') }}</p>

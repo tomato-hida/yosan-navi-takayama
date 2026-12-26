@@ -146,7 +146,7 @@ def bunya(P):
 SET = json.loads((Path(__file__).parent / 'setsumei.json').read_text(encoding='utf-8'))
 MATO = {n: a for a, ns in ST['図のまとめ']['収入'] for n in ns if len(ns) > 1}
 KEI59 = '契約の会社と税'  # m.html の kumibun の説明
-MADA59 = {'地方譲与税', '環境性能割交付金', '地方特例交付金', 'その他の特定財源', '予備費', '寄附金', '契約の会社と税'}  # まだ「別の AI で確かめた」と書かない説明の名前（款、お金の種類、KEI59）。下の zumi59 が印の文を選ぶ
+MADA59 = {'地方特例交付金', '予備費', '寄附金', '契約の会社と税'}  # まだ「別の AI で確かめた」と書かない説明の名前（款、お金の種類、KEI59）。下の zumi59 が印の文を選ぶ
 def zumi59(*L): return not MADA59 & set(L)
 def setsu(kind, na):
     """→ [[見出し（要らなければ空）, 文]]"""
@@ -297,7 +297,7 @@ def kakidasu(ari, ko=''):
     for d in ('kan', 'kou', 'moku', 'okane', 'jigyou', 'kaikei', 'tokubetsu', 'kigyou', 'zaigen', 'bunya', 'keiyaku', 'data', 'moto'): (out / d).mkdir(parents=True)
     env = Environment(loader=FileSystemLoader(MOTO), autoescape=True, undefined=StrictUndefined, trim_blocks=True, lstrip_blocks=True)
     U = lambda f: W['url'][ST['ファイル'][f]]['URL']
-    env.globals.update(tasu=tasu, yen=yen, yomu=yomu, sen=sen, wari=wari, oku=oku, ari=ari, Z=Z, SHU=SHU, setsu_=setsu, zumi59=zumi59, KEI59=KEI59, NA59=[n for k in ('使い道', '収入', 'お金の種類') for n in SET[k]], NA59K=list(SET['収入の款']), RETSU=[b for _, b in RETSU], total=sum(k['本年度'] for k in W['KS']), total7=sum(k['前年度'] for k in W['KS']), SHEET=sum(p['d'] or 0 for p in W['P']), YS=U('予算書'), JT=U('財源充当表'), SR=U('予算資料'), SK=U('宿泊税'), W=W, sumj=lambda L: sum(e['額'] for e in L), bslug={p['id']: g['slug'] for g in W['BU'] for p in g['事業']}, Y0=Y0, Y1=Y1, Y2=Y2, D8=D8, C7=C7, WA=WA, NEN=NEN, ST=ST, abs=abs)
+    env.globals.update(tasu=tasu, yen=yen, yomu=yomu, sen=sen, wari=wari, oku=oku, ari=ari, Z=Z, SHU=SHU, setsu_=setsu, zumi59=zumi59, TASU60=SET['税の説明に足す1文'], KEI59=KEI59, NA59=[n for k in ('使い道', '収入', 'お金の種類') for n in SET[k]], NA59K=list(SET['収入の款']), RETSU=[b for _, b in RETSU], total=sum(k['本年度'] for k in W['KS']), total7=sum(k['前年度'] for k in W['KS']), SHEET=sum(p['d'] or 0 for p in W['P']), YS=U('予算書'), JT=U('財源充当表'), SR=U('予算資料'), SK=U('宿泊税'), W=W, sumj=lambda L: sum(e['額'] for e in L), bslug={p['id']: g['slug'] for g in W['BU'] for p in g['事業']}, Y0=Y0, Y1=Y1, Y2=Y2, D8=D8, C7=C7, WA=WA, NEN=NEN, ST=ST, abs=abs)
     def hou_(o):  # 説明文1つ分の、使った法律の条（同じ条は1回）
         L = [o] if isinstance(o, dict) and o.get('資料') == '法令' else [y for v in (o.values() if isinstance(o, dict) else o if isinstance(o, list) else []) for y in hou_(v)]
         return list(dict.fromkeys((k['法令'], k['条'], k['url']) if isinstance(k, dict) else k for k in L))

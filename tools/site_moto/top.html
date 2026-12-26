@@ -44,7 +44,7 @@ SOFTWARE. #}
 <p class="chu"><a href="chigai.html">前年度との違いを全部見る</a></p>
 <section id="man"><h2>607億円を1万円とすると</h2>
 <p>一般会計{{ oku(total) }}を1万円とすると、何に何円使うかの表です。予算書の額で、職員の給料なども入っています。</p>
-{% set r = W.KS|sort(attribute='本年度', reverse=true) %}{% set mx = r[0]['本年度'] %}<ul class="man">{% for k in r %}<li><span class="n"><a href="kan/{{ k['番号'] }}.html">{{ k['名前'] }}</a></span><span class="a"><b>{{ '{:,}'.format(man1(k['本年度'])) }}</b>円</span><span class="b"><i style="width:{{ '%.2f'|format(k['本年度'] / mx * 100) }}%"></i></span><span class="t">{{ x.setsumei('使い道', k['名前']) }}{% if k['番号'] == KANKOU['款番号'] %}<span class="uchi1">うち観光費 <b>{{ man1(KANKOU['本年度']) }}</b>円</span>{% endif %}</span></li>{% endfor %}</ul>
+{% set r = W.KS|sort(attribute='本年度', reverse=true) %}{% set mx = r[0]['本年度'] %}<ul class="man">{% for k in r %}<li><span class="n"><a href="kan/{{ k['番号'] }}.html">{{ k['名前'] }}</a></span><span class="a"><b>{{ '{:,}'.format(man1(k['本年度'])) }}</b>円</span><span class="b"><i style="width:{{ '%.2f'|format(k['本年度'] / mx * 100) }}%"></i></span><span class="t">{{ x.setsumei('使い道', k['名前'])|replace('中小企業', '<span class="or">中小企業</span>'|safe) }}{% if k['番号'] == KANKOU['款番号'] %}<span class="uchi1">うち観光費 <b>{{ man1(KANKOU['本年度']) }}</b>円</span>{% endif %}</span></li>{% endfor %}</ul>
 {% set go = r|map(attribute='本年度')|map('man1f')|sum %}<p class="chu">{% if go == 10000 %}全部足すと、ちょうど1万円です。{% else %}1円より下をまるめたので、全部足すと{{ '{:,}'.format(go) }}円になります。{% endif %}「観光費」は、商工費の中の1つの項です。観光施設の会計へ渡すお金は、別の項なので入っていません。</p>
 {{ x.aichu58('款の短い説明', zumi59(*W.KS|map(attribute='名前'))) }}
 <p><a class="ire" href="nani.html">やさしい説明の一覧</a>　<a class="ire2" href="iryou.html">医療のお金は、どこに入っているか</a></p></section>
