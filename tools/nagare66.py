@@ -8,6 +8,7 @@ from markupsafe import Markup
 from nendo import DATA, NEN, ROOT, n
 NEN3 = (n, n - 1, n - 2); KEI = '歳出事業費'; BAN, GAKU, NAI = '番号と名前', '番号と、前の年度の当初予算の額', 'つながない'; KARA = '－'
 soro = lambda s: re.sub(r'\s', '', unicodedata.normalize('NFKC', s or '')); W = lambda m: f'令和{m}年度'
+def kuno(u): q = re.search(r'#committee-review-part-(\d+)$', u); return q and q[1]  # 区切りの番号は、リンクから取る（手で書かない。同じ費目でも、年度と、予算か決算かで違う）。無ければ None
 def oru66(t): return Markup(re.sub(r'令和\d+年度の?|新しいほうの', r'<span class="or">\g<0></span>', html.escape(t)))  # 注の文。年度の途中で折らない。字は変えない
 def ga(r, m, d, k=KEI): return next(v['数'] for v in r['金額'][k]['額'] if (v['年度'], v['段階']) == (f'R{m}', d))
 def gyo(*R): assert len({tuple(r['金額']) for r in R}) == 1, [r['事業番号'] for r in R]; return tuple(R[0]['金額'])  # 金額の行の名前。下水道のシートだけは、財源の行が「起債」「その他財源」
@@ -77,7 +78,7 @@ def narabe(B, T, hako, kiroku, sen):
         g = hako(m, nani, r)
         if g is None: return {'名': f'議会（{nani}）', 'まだ': True}
         assert g['問い'] is None or g['議決の日']
-        return {'名': f'議会（{nani}）', 'まだ': False, '議案': '予算の議案' if nani == '当初予算' else '決算の認定', '議案番号': g['議案番号'], '結果': g['結果'], '日': hi(g['議決の日']), '日付': g['議決の日'], '問い': g['問い'], '区切り': g['区切り'], '全部': g.get('全部'), 'url': g['url']}
+        return {'名': f'議会（{nani}）', 'まだ': False, '議案': '予算の議案' if nani == '当初予算' else '決算の認定', '議案番号': g['議案番号'], '結果': g['結果'], '日': hi(g['議決の日']), '日付': g['議決の日'], '問い': g['問い'], '区切り': g['区切り'], '全部': g.get('全部'), 'url': g['url'], '区切りの番号': kuno(g['url'])}
     def moto(m, r, w): return {'年度': W(m), 'p': r['ページ'][0], 'url': U[kiroku(m, r)][r['原本']], '何': w}
     def nen(i, m):
         o = {'n': m, 'W': W(m), 'つなぎ方': T[i, m]}

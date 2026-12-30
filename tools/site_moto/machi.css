@@ -21,6 +21,8 @@ h1{font-size:clamp(28px,4.6vw,48px)}h1:focus{outline:none}
 .b:hover .art,.b.on .art{transform:scale(1.05)}
 .b:focus{outline:none}.b:focus-visible .pl{stroke:var(--red);stroke-width:5}
 .pl{fill:var(--shiro);stroke:var(--ink)}.ptx{fill:var(--ink)}.b.on .pl{fill:var(--red)}.b.on .ptx{fill:var(--shiro)}
+/* #omise-1 で着いた看板のふち（machi.js の tsuku）。すっと消える。動きを減らす設定では、下の決まりで、動きなしで消える */
+.ita{stroke:var(--gold);stroke-width:7;stroke-opacity:0;transition:stroke-opacity .3s}.tsuita .ita{stroke-opacity:1}
 /* 絵の上の雪は、冬だけ。形の大きさの計算が変わらないように、消さずに見えなくする */
 html:not([data-kisetsu=fuyu])[data-kisetsu] .yk{visibility:hidden}
 .us1{fill:var(--us1);stroke:var(--us3);stroke-width:.8}.us2{fill:var(--us2)}.us3{fill:none;stroke:var(--us1);stroke-width:3.4;stroke-linecap:round}

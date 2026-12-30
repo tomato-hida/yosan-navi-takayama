@@ -344,7 +344,7 @@ def kakidasu(ari, ko=''):
     for n, z in ZOKANE.items(): z['絵の所'] = n.replace('-', '/', 1)
     KYU = {(z['款'], k): n for n, z in ZOKANE.items() if z['種類'] == '職員' for k in z['項']}; env.globals.update(KYU=KYU)
     # 議会（みらい議会＠高山市）の区切り。数と行き先だけ。70_gikai.py が書き出したもの
-    GI = json.loads((DATA / 'gikai.json').read_text(encoding='utf-8')); hi = lambda d: '{}月{}日'.format(*map(int, d.split('-')[1:])); env.globals.update(GI=GI, GK={k['名前']: next(g for g in GI['区切り'] if k['番号'] in g['款']) for k in W['KS']}, hi=hi)
+    GI = json.loads((DATA / 'gikai.json').read_text(encoding='utf-8')); hi = lambda d: '{}月{}日'.format(*map(int, d.split('-')[1:])); env.globals.update(GI=GI, GK={k['名前']: next(g for g in GI['区切り'] if k['番号'] in g['款']) for k in W['KS']}, hi=hi, kuno=nagare66.kuno, hi70=lambda d: f"令和{int(d[:4]) - 2018}年{hi(d)}")
     # 指定管理者。74_shitei_deta.py が書き出したもの
     SK = {i: shitei19.bun(d, yomu) for i, d in json.loads((DATA / 'shitei_kanri.json').read_text(encoding='utf-8'))['事業'].items()}; env.globals.update(SK19=SK, LINK19=shitei19.LINK)
     for p in W['P']:

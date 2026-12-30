@@ -89,7 +89,7 @@
       R.forEach(function (q) {
         var g = G[q.g], lw = Math.min(pt - 12, w ? 196 : 188);
         if (kan) { var na = g.n + (q.a ? '（つづき）' : ''), ys = q.a ? '' : fmt(g.y) + '円', sw = Math.min((q.b - q.a) * pt - (w ? 14 : 6), q.b - q.a > 1 ? (w ? 280 : 380) : 200), sx = xx + (pt - lw) / 2; if (w && q.b - q.a === 1 && xx) { sw = 210; sx = xx + (pt + lw) / 2 - sw; } /* 右はしの1つだけの看板は、左へ広げる */
-          L.push('<g class="kanban" transform="translate(' + sx + ' ' + (top - 46) + ')">' + r(20, 0, 6, 36, '#8a4b36') + r(sw - 40, 0, 6, 36, '#8a4b36') + '<rect y="-26" width="' + sw + '" height="38" rx="8" fill="#16304a"/><text x="13" y="0" font-size="18" data-fit="' + (sw - 34) + '" font-weight="900" fill="#fff">' + esc(na) + '</text><text x="' + (sw - 13) + '" y="0" font-size="21" font-weight="900" text-anchor="end" fill="#f5bd33">' + ys + '</text></g>'); }
+          L.push('<g class="kanban" data-g="' + q.g + '" transform="translate(' + sx + ' ' + (top - 46) + ')">' + r(20, 0, 6, 36, '#8a4b36') + r(sw - 40, 0, 6, 36, '#8a4b36') + '<rect class="ita" y="-26" width="' + sw + '" height="38" rx="8" fill="#16304a"/><text x="13" y="0" font-size="18" data-fit="' + (sw - 34) + '" font-weight="900" fill="#fff">' + esc(na) + '</text><text x="' + (sw - 13) + '" y="0" font-size="21" font-weight="900" text-anchor="end" fill="#f5bd33">' + ys + '</text></g>'); }
         for (var i = q.a; i < q.b; i++) { L.push(hitotsu(g.at + i, xx + pt / 2, y, lw, h - (kan ? 6 : 0), g.e[i], w ? .9 : .84, w ? 34 : 40, 15, w ? 17 : 18)); xx += pt; }
       });
       y += w ? 58 : 54;
@@ -100,7 +100,7 @@
     oks.forEach(function (t, i) { if (w || rows[i][0].a === 0) o += oka(W, H, Math.max(t + 60, 170), B.ji === 'hatake' ? ['ha1', 'ha2', 'ha3', 'ha2'][rows[i][0].g % 4] : ['he1', 'he2'][(w ? i : rows[i][0].g) % 2], 22); });
     return o + ashi(B.ji, W, H - jh, jh) + US + L.join('');
   }
-  function kaku(zettai) { var k = ban(); if (k === haba && !zettai) return; haba = k; T.innerHTML = naka === null ? machi(k) : BA[naka].toku ? machi(k, BA[naka]) : heya(k); awaseru(); jiawase(); kaku.a = T.getScreenCTM().a; shirushi(); }
+  function kaku(zettai) { var k = ban(); if (k === haba && !zettai) return; haba = k; T.innerHTML = naka === null ? machi(k) : BA[naka].toku ? machi(k, BA[naka]) : heya(k); awaseru(); jiawase(); kaku.a = T.getScreenCTM().a; shirushi(); fuchi(); }
   function obi(a, u, links, hoka) { /* hoka は「ほか」に入っている事業の数。x[3] は行き先、x[4] は「市の一般のお金」（いつも同じ色） */ var iro = function (x, i) { return C[x[4] ? 4 : i]; }, s = a.reduce(function (q, x) { return q + x[2]; }, 0); return '<div class="strip">' + a.map(function (x, i) { return '<i style="flex:' + (x[2] / s * 100).toFixed(3) + ' 0 0;background:' + iro(x, i) + '"></i>'; }).join('') + '</div><ul class="lg">' + a.map(function (x, i) { var h = links ? links[i] : x[3]; return '<li><i style="background:' + iro(x, i) + '"></i><span>' + (h ? '<a href="' + h + '">' + esc(x[0]) + '</a>' : hoka && i === 3 ? '<button id="hk" type="button" aria-controls="hi" aria-expanded="' + ake() + '">' + esc(x[0]) + ' ' + hoka + '事業を見る</button>' : esc(x[0])) + '</span><span>' + esc(x[1]) + (/未満$/.test(x[1]) ? '' : u) + '</span></li>'; }).join('') + '</ul>'; }
   /* 「そのほか」の「ほか」の中の事業の一覧。開いているかは、履歴の中（history.state.ake）に置く。事業のページから戻ったとき、開いたままにするため。名前は、書き出しの道具が言葉ごとに包んだ HTML */
   function ake() { return !!(history.state && history.state.ake); }
@@ -153,7 +153,7 @@
     else if (tk) { var K = BA[naka]; $('hd').innerHTML = K.hd.map(esc).join('<br>'); $('hp').innerHTML = esc(K.hp) + '<small>' + esc(K.ho) + '</small>'; T.setAttribute('aria-label', $('saifu').querySelector('[data-b="' + K.id + '"] b').textContent + 'の絵。建物を押すと、その会計のページへ移ります'); document.title = K.hd.join('') + '｜' + hajime[4].split('｜')[1]; $('ca').innerHTML = '<h2>' + esc(K.cn) + '</h2><p class="honto">本当の額は <span>' + K.cr + '</span></p><p class="say">' + esc(K.cs) + '</p>'; $('ci').innerHTML = '<h3>建物ごとの額</h3><p class="soe">押すと、会計のページへ移ります。' + esc(K.go) + '</p><ul class="nashi">' + K.tate.map(function (t) { return '<li><a href="' + t.u + '"><span>' + esc(t.n) + '</span><span>' + fmt(t.y) + '円<small>' + t.r + '</small></span></a></li>'; }).join('') + '</ul>'; }
     else { var B = BA[naka], na = B.hd || B.n + 'の中'; $('hd').textContent = na; $('hp').textContent = B.hp || (B.bk ? '青白い硬貨は、預けて戻ってくる見込みのお金です。' : ''); T.setAttribute('aria-label', (B.doko ? '市に入るお金の絵' : B.n + 'の中の絵') + '。絵を押すと、下に説明が出ます'); document.title = na + '｜' + hajime[4].split('｜')[1]; }
     kaku(true); if (naka !== null && !tk) hyouji(sel); if (!ugoku || mae !== naka) { deta = false; kujibiki(); }
-    var kb = naka !== null && location.hash.split('-')[1]; if (kb) { var gg = BA[naka].g[+kb]; if (gg) { gg = T.querySelector('.b[data-i="' + gg.at + '"]'); if (gg.getBoundingClientRect().bottom > innerHeight) gg.scrollIntoView({ block: 'center' }); } } /* #omise-1 は、2つめの看板の所へ */
+    var kb = naka !== null && location.hash.split('-')[1]; if (kb) { var gg = BA[naka].g[+kb]; if (gg) { gg = T.querySelector('.b[data-i="' + gg.at + '"]'); if (gg.getBoundingClientRect().bottom > innerHeight) gg.scrollIntoView({ block: 'center' }); } } /* #omise-1 は、2つめの看板の所へ */ tsuku();
     if (!ugoku) { /* ほかのページから戻ったときは、離れたときの所へ */
       var y = history.state && history.state.y; if (y === undefined || y === null) { if (sel >= 0 || ip()) yoseru(); return; }
       history.scrollRestoration = 'manual'; scrollTo(0, y); addEventListener('load', function () { scrollTo(0, y); setTimeout(function () { history.scrollRestoration = 'auto'; }, 0); }); var st = Object.assign({}, history.state); delete st.y; history.replaceState(st, ''); return;
@@ -162,6 +162,13 @@
     if (sel >= 0 || ip()) { $('hd').focus({ preventScroll: true }); return yoseru(); }
     var f = naka === null && mae !== null ? T.querySelector('.b[data-i="' + mae + '"]') || $('hd') : $('hd'); f.focus({ preventScroll: true });
     if (f !== $('hd') && f.getBoundingClientRect().bottom > innerHeight) f.scrollIntoView({ block: 'center' });
+  }
+  /* #omise-1 で着いたとき、その番号の看板（「（つづき）」も）のふちを、少しの間だけ目立たせる。形は machi.css の .tsuita。時間は、画面に映ってから数える（裏のタブでは、まだ数えない） */
+  var tsuita = null, tsuitaT = 0, tsuitaR = 0;
+  function fuchi() { T.querySelectorAll('.kanban').forEach(function (e) { e.classList.toggle('tsuita', tsuita !== null && +e.dataset.g === tsuita); }); }
+  function tsuku() {
+    var m = /^#[^\/-]+-(\d+)$/.exec(location.hash); clearTimeout(tsuitaT); cancelAnimationFrame(tsuitaR); tsuita = m && naka !== null && !BA[naka].toku && BA[naka].g[+m[1]] ? +m[1] : null; fuchi();
+    if (tsuita !== null) tsuitaR = requestAnimationFrame(function () { tsuitaT = setTimeout(function () { tsuita = null; fuchi(); }, 2500); });
   }
   function ip() { return location.hash === '#dokokara/ippan'; }
   function osu(e) {
